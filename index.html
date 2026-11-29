@@ -102,6 +102,7 @@ section{display:none}section.on{display:block}
 
 .curWrap{position:relative;display:inline-flex;flex-direction:column;align-items:center}
 .angWarn{font:600 9.5px/1.15 Inter,sans-serif;font-style:normal;color:#c0453a;text-align:center;max-width:76px;margin-top:2px}
+.dScr{margin-top:14px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.dScrRow{display:flex;align-items:center;gap:12px;margin-top:4px}.dScrRow b{flex:1;font:400 19px/1.35 Inter,sans-serif;letter-spacing:.01em}.dScrRow .btn{flex:none;min-height:36px;padding:4px 14px}
 .fGrp{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:16px 0 2px}
 .fRow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;text-align:left}
 .fRow .frN{flex:1;font:500 18px/1.15 'Cormorant Garamond',serif}.fRow small{display:block;font:12px Inter,sans-serif;color:var(--mute);margin-top:2px}
@@ -534,6 +535,7 @@ let det=null;
 function openDet(id){const c=byId(id);if(!c)return;det=c;const u=ud(c.id),uo=ud(own(c).id);
   $('sheetIn').innerHTML=`<div class="dhead"><img alt="" src="${img(c)}"><div><h2 id="dName" style="font-size:30px;margin:0">${esc(c.n)}</h2><div class="lbl">${esc(S.cur)} · ${esc(c.g)}</div>
   <div class="lbl" style="margin-top:6px">Promedio ${f2(avg(u))} · Mejor ${f2(best(u))} · ${u.r.length} intentos</div></div></div>
+  <div class="dScr"><div class="lbl">Scramble de este caso</div><div class="dScrRow"><b id="dScr">${esc(scramble(c))}</b><button class="btn" id="dScrNew" type="button">Otro</button></div></div>
   <label class="ck" style="margin-top:14px"><input type="checkbox" id="dSel"${u.sel?' checked':''}>Incluir en el drill</label>
   <h2 style="margin-top:16px">Estado</h2><div class="row">${ST.map(s=>`<button class="st ${s}${u.st===s?' on':''}" data-dst="${s}">${STL[s]}</button>`).join('')}</div>
   <h2 style="margin-top:16px">Mi algoritmo</h2>
@@ -587,7 +589,7 @@ function openFolderList(){const all=S.folders.filter(f=>f.set===S.cur),fs=all.fi
   <div class="fGrp">Mis carpetas</div>${mine.map(fam).join('')||'<p class="note">Aún no tienes carpetas propias.</p>'}
   <div class="row" style="margin-top:16px"><button class="btn" type="button" data-flnew>+ Nueva carpeta</button><button class="btn" type="button" data-flclose>Cerrar</button></div>`;
   $('sheet').classList.add('on');$('sheetIn').scrollTop=0}
-$('sheetIn').addEventListener('click',e=>{const x=e.target.closest('[data-flx]');if(x){e.stopPropagation();const id=x.dataset.flx;fOpen.has(id)?fOpen.delete(id):fOpen.add(id);const fam=x.closest('.fFam');fam.classList.toggle('open');x.setAttribute('aria-expanded',fam.classList.contains('open'));return}const b=e.target.closest('[data-fl],[data-flnew],[data-flclose]');if(!b)return;e.stopPropagation();$('sheet').classList.remove('on');
+$('sheetIn').addEventListener('click',e=>{if(e.target.closest('#dScrNew')){e.stopPropagation();if(det)$('dScr').textContent=scramble(det);return}const x=e.target.closest('[data-flx]');if(x){e.stopPropagation();const id=x.dataset.flx;fOpen.has(id)?fOpen.delete(id):fOpen.add(id);const fam=x.closest('.fFam');fam.classList.toggle('open');x.setAttribute('aria-expanded',fam.classList.contains('open'));return}const b=e.target.closest('[data-fl],[data-flnew],[data-flclose]');if(!b)return;e.stopPropagation();$('sheet').classList.remove('on');
   if(b.dataset.fl!==undefined){enterFolder(b.dataset.fl?fById(b.dataset.fl):null);return}
   if(b.dataset.flnew!==undefined)openFolder({id:'f'+Date.now().toString(36),name:'',set:S.cur,q:'',ids:[],ex:[],noNeg:false},true)});
 let folderEdit=false;
@@ -958,7 +960,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v45 · 29 nov';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v46 · 29 nov';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
