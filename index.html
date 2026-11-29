@@ -761,8 +761,6 @@ const SQ=(()=>{
     for(let i=0;i<12;i++){const x=L[i];if(x.k==='c'&&L[(i+1)%12].p!==x.p)continue;const n=x.k==='c'?2:1,a1=off+30*i,a2=a1+30*n,
       fill=x.c==='T'?'#121212':'#ece6da';
       g+=`<polygon fill="${fill}" points="${wedge(cx,cy,0,H,a1,a2)}"/><polygon fill="#5b5751" points="${wedge(cx,cy,H,R,a1,a2)}"/>`}
-    const [x1,y1]=P(cx,cy,R+2,cut),[x2,y2]=P(cx,cy,R+2,cut+180);
-    g+=`<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="#c0453a" stroke-width="1.3" stroke-linecap="round"/>`;
     return g}
   function svg(st){const [t,b]=st;
     let br=0;try{br=+localStorage.getItem('sinBotRot2')||0}catch(_){}const bo=165+90*br; // vista de abajo tras x2 (voltear hacia ti)
@@ -772,7 +770,7 @@ const SQ=(()=>{
 $('botRotBtn').onclick=e=>{e.stopPropagation();let br=0;try{br=(+localStorage.getItem('sinBotRot2')||0)+1;br%=4;localStorage.setItem('sinBotRot2',br)}catch(_){}renderStartPos();toast('Capa de abajo girada '+(br*90)+'°')};
 function renderStartPos(){const im=$('curImg'),w=$('angWarn');if(!cur){w.hidden=true;return}
   const alg=myAlg(cur),st=S.cur==='OBL'&&alg?SQ.start(cur,alg):null;
-  if(st){im.src=SQ.svg(st);im.title='Así deben quedar las capas para empezar tu algoritmo (línea roja = corte)';w.hidden=true}
+  if(st){im.src=SQ.svg(st);im.title='Así deben quedar las capas para empezar tu algoritmo';w.hidden=true}
   else{im.src=img(cur);im.title='';w.hidden=!(st===false)}}
 function renderPeek(){renderStartPos();const b=$('algPeek');$('allAlg').hidden=!cur;if(!cur){b.hidden=true;return}b.hidden=false;const show=peeked||S.alwaysAlg;b.classList.toggle('on',show);b.textContent=show?(myAlg(cur)||'Sin algoritmo elegido'):'Ver algoritmo'}
 $('algPeek').onclick=e=>{e.stopPropagation();peeked=!peeked||S.alwaysAlg;renderPeek()};
@@ -960,7 +958,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v43 · 28 nov';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v44 · 28 nov';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
