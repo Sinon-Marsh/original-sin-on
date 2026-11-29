@@ -747,7 +747,7 @@ const SQ=(()=>{
   const nrm=x=>{x=((x%12)+12)%12;return x>6?x-12:x};
   const cache={};
   function start(c,alg){const key=c.id+'|'+alg;if(key in cache)return cache[key];let res=null;
-    try{const st=run(S0,parse((c.s||[])[0]));const mv=parse(alg);if(st&&mv.length){let best=null;
+    try{const st=run(S0,parse((c.s||[])[0]));const mv=parse(alg),n3=x=>[0,1,-1][((x%3)+3)%3];if(mv.length&&mv[0]!=='/')mv[0]=[n3(mv[0][0]),n3(mv[0][1])];if(st&&mv.length){let best=null;
       for(const u of homes(st[0],KT))for(const v of homes(st[1],KB)){const t=rot(st[0],u),b=rot(st[1],v),r=run([t,b],mv);
         if(r&&r[0].every(x=>x.c==='T')&&r[1].every(x=>x.c==='B')){const cost=Math.abs(nrm(u))+Math.abs(nrm(v));if(!best||cost<best.cost)best={t,b,cost}}}
       res=best?[best.t,best.b]:false}}catch(e){res=null}
@@ -958,7 +958,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v44 · 28 nov';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v45 · 29 nov';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
