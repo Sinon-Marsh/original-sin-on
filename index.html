@@ -202,7 +202,7 @@ body:has(#drill.on) main{padding-bottom:0}
 .rWrap{display:grid;place-items:center;min-height:max(40vh,calc(100svh - 420px))}.rImg{height:min(46vh,360px);width:auto}
 .rAns{margin-top:10px}#recog [hidden]{display:none!important}#recog .grip img{width:64px;height:64px}
 #drill.rmode .scrCard,#drill.rmode #pad,#drill.rmode #last{display:none!important}
-.fbSeg button{padding:0 8px;font-size:13px}.fbSeg button[data-fb=exe].on{background:var(--bad);color:#fff}.fbSeg button[data-fb=rec].on,.fbSeg button[data-fb=flu].on{background:var(--blush);color:#1a0f0e}
+.fbSeg button{padding:6px 2px 4px;font-size:13px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;line-height:1}.fbSeg button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.fbSeg button small{font-size:10.5px;letter-spacing:.02em;opacity:.85}.fbSeg button[data-fb=exe].on{background:var(--bad);color:#fff}.fbSeg button[data-fb=rec].on,.fbSeg button[data-fb=flu].on{background:var(--blush);color:#1a0f0e}
 #selector.fclean .modeRow,#selector.fclean .gbody>.row,#selector.fclean #selInfo{display:none}
 body:has(#drill.on) header{padding-top:10px}
 body:has(#drill.on) header .logo,body:has(#drill.on) header .vine,body:has(#drill.on) header .sub{display:none}
@@ -341,7 +341,7 @@ a{color:inherit}
   </div>
   <div class="card" id="last">
     <div class="lbl" style="margin-bottom:6px">¿Cómo salió?</div>
-    <div class="seg fbSeg" role="group" aria-label="Cómo salió" style="margin-bottom:12px"><button data-fb="ok" class="on">Bien</button><button data-fb="rec">Reconocer</button><button data-fb="flu">Fluidez</button><button data-fb="exe">Error</button></div>
+    <div class="seg fbSeg" role="group" aria-label="Cómo salió" style="margin-bottom:12px"><button data-fb="ok" class="on" aria-label="Bien"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><small>Bien</small></button><button data-fb="rec" aria-label="Reconocer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><small>Reconocer</small></button><button data-fb="flu" aria-label="Fluidez"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12c2-3.5 4.5-3.5 6.3 0s4.4 3.5 6.3 0 4.3-3.5 6.4 0"/></svg><small>Fluidez</small></button><button data-fb="exe" aria-label="Error"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg><small>Error</small></button></div>
     <div class="promo" id="promo" hidden><span id="promoTxt"></span><button class="btn pri" id="promoBtn">Marcar como dominado</button></div>
     <div class="lastgrid">
       <img id="lastImg" alt="">
@@ -960,7 +960,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v46 · 29 nov';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v47 · 29 nov';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
