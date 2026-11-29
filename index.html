@@ -84,6 +84,11 @@ section{display:none}section.on{display:block}
 .fKids{display:none;padding-left:18px;border-left:1px solid var(--hair);margin-left:8px}.fFam.open .fKids{display:block}
 .fRow.kid{padding:8px 4px}.fRow.kid .frN{font-size:16px}
 .hoyB{font:600 10px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;font-style:normal;border:1px solid currentColor;border-radius:99px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+
+.peekRow{display:flex;align-items:flex-start;gap:12px}.peekRow .algPeek{flex:1;min-width:0}
+.allAlg{flex:none;display:flex;align-items:center;gap:2px;margin-top:6px;padding:4px 2px 4px 10px;min-height:28px;border:0;border-left:1px solid var(--line);background:none;color:var(--mute);font:italic 500 15px 'Cormorant Garamond',serif;cursor:pointer}
+.allAlg svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#curImg,#curName{cursor:pointer}
 .fGrp{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:16px 0 2px}
 .fRow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;text-align:left}
 .fRow .frN{flex:1;font:500 18px/1.15 'Cormorant Garamond',serif}.fRow small{display:block;font:12px Inter,sans-serif;color:var(--mute);margin-top:2px}
@@ -307,7 +312,7 @@ a{color:inherit}
 <section id="drill">
     <div class="card scrCard">
     
-    <div class="scrRow"><div class="grip" id="grip" hidden><img id="gripImg" alt=""></div><img id="curImg" class="curImg" alt="" hidden><div><div class="curName" id="curName"></div><div class="ganChip" id="ganChip" hidden>GAN</div><div class="scr" id="scr">—</div><button class="algPeek" id="algPeek" type="button">Ver algoritmo</button></div></div>
+    <div class="scrRow"><div class="grip" id="grip" hidden><img id="gripImg" alt=""></div><img id="curImg" class="curImg" alt="" hidden><div><div class="curName" id="curName"></div><div class="ganChip" id="ganChip" hidden>GAN</div><div class="scr" id="scr">—</div><div class="peekRow"><button class="algPeek" id="algPeek" type="button">Ver algoritmo</button><button class="allAlg" id="allAlg" type="button" hidden>Todos <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div></div>
   </div>
   <div class="card" id="recog" hidden>
     <div class="rWrap"><img id="rImg" class="rImg" alt="Caso a reconocer"></div>
@@ -707,8 +712,11 @@ $('learnMore').onclick=async()=>{const L=learnCfg();L.set=L.set||'OBL';if(S.cur!
 
 function showPromo(){const L=lastRec;const on=L&&(L.rec.f||'ok')==='ok'&&(L.u.lv||0)>=4&&L.u.st!=='dominado';$('promo').hidden=!on;if(on)$('promoTxt').textContent=`${L.c.n}: tres repasos limpios espaciados. ¿Ya lo dominas?`}
 /* ---- algorithm peek ---- */
-function renderPeek(){const b=$('algPeek');if(!cur){b.hidden=true;return}b.hidden=false;const show=peeked||S.alwaysAlg;b.classList.toggle('on',show);b.textContent=show?(myAlg(cur)||'Sin algoritmo elegido'):'Ver algoritmo'}
+function renderPeek(){const b=$('algPeek');$('allAlg').hidden=!cur;if(!cur){b.hidden=true;return}b.hidden=false;const show=peeked||S.alwaysAlg;b.classList.toggle('on',show);b.textContent=show?(myAlg(cur)||'Sin algoritmo elegido'):'Ver algoritmo'}
 $('algPeek').onclick=e=>{e.stopPropagation();peeked=!peeked||S.alwaysAlg;renderPeek()};
+const drillDet=e=>{e.stopPropagation();if(!cur)return;peeked=true;renderPeek();openDet(cur.id)};
+$('allAlg').onclick=drillDet;$('curImg').addEventListener('click',drillDet);$('curName').addEventListener('click',drillDet);
+$('sheet').addEventListener('click',()=>setTimeout(()=>{if(cur)renderPeek()},60));
 $('alwaysAlg').checked=!!S.alwaysAlg;$('alwaysAlg').onchange=e=>{S.alwaysAlg=e.target.checked;save();renderPeek()};
 $('promoBtn').onclick=()=>{if(!lastRec)return;lastRec.u.st='dominado';save();$('promo').hidden=true;renderLearn();renderStats();if(isToday()){pick();showCase()}toast('Marcado como dominado')};
 
@@ -890,7 +898,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v31 · 28 nov';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v32 · 28 nov';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
