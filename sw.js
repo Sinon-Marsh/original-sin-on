@@ -1,5 +1,5 @@
 // Original Sin-on — service worker: works offline after the first visit.
-const VERSION = 'sin-on-v33';
+const VERSION = 'sin-on-v34';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest',   "assets/fonts/cormorant-garamond-latin-400-italic.woff2",  "assets/fonts/cormorant-garamond-latin-400-normal.woff2",  "assets/fonts/cormorant-garamond-latin-500-italic.woff2",  "assets/fonts/cormorant-garamond-latin-500-normal.woff2",  "assets/fonts/cormorant-garamond-latin-600-normal.woff2",  "assets/fonts/inter-latin-400-normal.woff2",  "assets/fonts/inter-latin-500-normal.woff2",  "assets/fonts/inter-latin-600-normal.woff2",  "assets/gan.js",  "assets/grip-d.png",  "assets/grip-none.png",  "assets/grip-u.png",  "assets/sinon-180.png",  "assets/sinon-192.png",  "assets/sinon-32.png",  "assets/sinon-512.png",  "assets/sinon-maskable-512.png",  "assets/logo.png",  "data/obl.json",  "data/pbl.json"];
 self.addEventListener('install', e => {
   // cache: 'reload' skips the browser's HTTP cache so a new version never precaches old files.

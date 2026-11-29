@@ -89,6 +89,14 @@ section{display:none}section.on{display:block}
 .allAlg{flex:none;display:flex;align-items:center;gap:2px;margin-top:6px;padding:4px 2px 4px 10px;min-height:28px;border:0;border-left:1px solid var(--line);background:none;color:var(--mute);font:italic 500 15px 'Cormorant Garamond',serif;cursor:pointer}
 .allAlg svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #curImg,#curName{cursor:pointer}
+
+.algGrp{border-top:1px solid var(--line);margin:0}.algGrp:last-of-type{border-bottom:1px solid var(--line);margin-bottom:8px}
+.algGrp summary{display:flex;align-items:baseline;justify-content:space-between;padding:10px 2px;cursor:pointer;list-style:none;font:italic 500 18px 'Cormorant Garamond',serif}
+.algGrp summary::-webkit-details-marker{display:none}.algGrp summary span{font:12px Inter,sans-serif;color:var(--mute)}
+.algGrp summary::after{content:"";width:8px;height:8px;border-right:1.4px solid var(--mute);border-bottom:1.4px solid var(--mute);transform:rotate(45deg);margin-left:10px;align-self:center}
+.algGrp[open] summary::after{transform:rotate(-135deg)}.algGrp summary b{font-weight:500;flex:1}
+.srcT{font-style:normal;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:0 6px}
+.srcT.s0{border-color:var(--ink)}
 .fGrp{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:16px 0 2px}
 .fRow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;text-align:left}
 .fRow .frN{flex:1;font:500 18px/1.15 'Cormorant Garamond',serif}.fRow small{display:block;font:12px Inter,sans-serif;color:var(--mute);margin-top:2px}
@@ -524,8 +532,13 @@ function openDet(id){const c=byId(id);if(!c)return;det=c;const u=ud(c.id),uo=ud(
   <h2 style="margin-top:16px">Estado</h2><div class="row">${ST.map(s=>`<button class="st ${s}${u.st===s?' on':''}" data-dst="${s}">${STL[s]}</button>`).join('')}</div>
   <h2 style="margin-top:16px">Mi algoritmo</h2>
   ${c.neg?`<p class="note">Los algoritmos de ${esc(c.base.n)} también resuelven este negativo. Tu elección y tu agarre aquí son independientes del caso normal.</p>`:''}
-  ${(()=>{const K=(c.k||[]).map((o,i)=>[o,i]),opt=([o,i])=>`<label class="alg"><input type="radio" name="alg" value="k${i}"${uo.ai==='k'+i||(uo.ai==null&&i===0)?' checked':''}><span>${esc(o.a)}<span class="lbl" style="display:block">${esc(o.h||'')}${o.m?' · principal':''}${o.t?' (del trainer)':''}</span></span></label>`,ca=K.filter(([o])=>o.src!=='sim'),sm=K.filter(([o])=>o.src==='sim');return (ca.length?`<p class="note" style="margin:4px 0 2px">De la hoja de Carnot · dejan negro arriba</p>`+ca.map(opt).join(''):'')+(sm.length?`<p class="note" style="margin:10px 0 2px">Encontrados con el simulador · verificados, dejan negro arriba</p>`+sm.map(opt).join(''):'')})()}${(c.tk||[]).length||(typeof uo.ai==='number'&&uo.ai>=0&&(c.k||[]).length===0)?`<p class="note" style="margin:10px 0 2px">Del trainer · dejan negro arriba</p>`:''}
-  ${c.a.map((a,i)=>!(c.tk||[]).includes(i)&&uo.ai!==i?'':`<label class="alg"><input type="radio" name="alg" value="${i}"${uo.ai===i||(uo.ai==null&&!(c.k||[]).length&&(c.tk||[])[0]===i)?' checked':''}><span>${esc(a)}</span></label>`).join('')}
+  ${(()=>{const it=[];(c.k||[]).forEach((o,i)=>it.push({a:o.a,v:'k'+i,src:o.src==='sim'?2:0,ix:i,h:o.src==='sim'?'':(o.h||'')+(o.m?' · principal':'')+(o.t?' (del trainer)':'')}));
+    c.a.forEach((a,i)=>{if((c.tk||[]).includes(i)||uo.ai===i)it.push({a,v:String(i),src:1,ix:i,h:''})});
+    const def=uo.ai==null?((c.k||[]).length?'k0':String((c.tk||[])[0])):String(uo.ai);
+    const cuts=a=>(a.match(/\//g)||[]).length;it.forEach(x=>x.n=cuts(x.a));it.sort((x,y)=>x.n-y.n||x.src-y.src||x.ix-y.ix);
+    const SRC=['Carnot','Trainer','Simulador'],G=[];it.forEach(x=>{let g=G[G.length-1];if(!g||g.n!==x.n)G.push(g={n:x.n,xs:[]});g.xs.push(x)});
+    return `<p class="note" style="margin:4px 0 6px">${it.length} soluciones que dejan negro arriba, de menos a más cortes.</p>`+G.map((g,gi)=>{const has=g.xs.some(x=>x.v===def);
+      return `<details class="algGrp"${gi===0||has?' open':''}><summary><b>${g.n} ${g.n===1?'corte':'cortes'}</b><span>${g.xs.length}</span></summary>${g.xs.map(x=>`<label class="alg"><input type="radio" name="alg" value="${x.v}"${x.v===def?' checked':''}><span>${esc(x.a)}<span class="lbl" style="display:block"><i class="srcT s${x.src}">${SRC[x.src]}</i>${x.h?' '+esc(x.h):''}</span></span></label>`).join('')}</details>`}).join('')})()}
   <label class="alg"><input type="radio" name="alg" value="-1"${uo.ai===-1?' checked':''}><span style="flex:1">Propio<input type="text" id="dCa" value="${esc(uo.ca)}" placeholder="Escribe tu algoritmo" style="margin-top:6px"></span></label>
   <h2 style="margin-top:16px">Agarre</h2><p class="note">Posición de tus manos al empezar el algoritmo; la verás en el Drill.</p>
   <div class="seg" role="group" aria-label="Agarre">${[['','Sin marcar'],['u','(u)'],['d','(d)']].map(([v,l])=>`<button data-dgr="${v}" class="${(uo.gr||'')===v?'on':''}">${l}</button>`).join('')}</div>
@@ -898,7 +911,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v33 · 28 nov';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v34 · 28 nov';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
