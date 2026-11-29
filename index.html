@@ -97,6 +97,8 @@ section{display:none}section.on{display:block}
 .algGrp[open] summary::after{transform:rotate(-135deg)}.algGrp summary b{font-weight:500;flex:1}
 .srcT{font-style:normal;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:0 6px}
 .srcT.s0{border-color:var(--ink)}
+.lastBtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.lastBtns .btn{min-height:40px;padding:4px 6px;font-size:13px;white-space:normal;line-height:1.1}
+@media (max-width:520px){.lastBtns{grid-template-columns:1fr 1fr}}
 .fGrp{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:16px 0 2px}
 .fRow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;text-align:left}
 .fRow .frN{flex:1;font:500 18px/1.15 'Cormorant Garamond',serif}.fRow small{display:block;font:12px Inter,sans-serif;color:var(--mute);margin-top:2px}
@@ -342,8 +344,8 @@ a{color:inherit}
       <div><div class="big" id="lastName"></div><div class="lbl" id="lastAlg" style="font:500 15px Inter,sans-serif;overflow-wrap:anywhere"></div></div>
       <div class="t" style="font-size:34px;font-weight:500" id="lastTime"></div>
     </div>
-    <div class="row" style="margin-top:10px">
-      
+    <div class="lastBtns">
+      <button class="btn pri" id="repBtn">Repetir caso</button>
       <button class="btn" id="delBtn">Borrar tiempo</button>
       <button class="btn" id="detBtn">Detalles</button>
       <button class="btn" id="skipBtn">Saltar caso</button>
@@ -643,6 +645,7 @@ document.querySelectorAll('[data-fb]').forEach(b=>b.onclick=()=>{if(!lastRec)ret
 $('delBtn').onclick=()=>{if(!lastRec)return;const i=lastRec.u.r.indexOf(lastRec.rec);if(i>-1)lastRec.u.r.splice(i,1);lastRec=null;$('last').style.display='none';save();renderStats();toast('Tiempo borrado')};
 $('detBtn').onclick=()=>{if(lastRec)openDet(lastRec.c.id)};
 $('skipBtn').onclick=()=>{if(cur)lastId=cur.id;pick();showCase()};
+$('repBtn').onclick=()=>{const c=pool().find(x=>x.id===lastId);if(!c){toast('Ese caso ya no está en tu práctica');return}cur=c;showCase();toast('Otra vez: '+c.n)};
 
 /* ---- stats ---- */
 function renderStats(){const F=activeF();$('statScope').textContent=F?`Mostrando la carpeta «${F.name}». Cámbiala en Drill → Practicar.`:'';const all=F?fMembers(F):cases(),cnt=s=>all.filter(c=>peek(c.id).st===s).length;
@@ -911,7 +914,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v36 · 28 nov';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v37 · 28 nov';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
