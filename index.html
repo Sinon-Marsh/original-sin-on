@@ -517,18 +517,18 @@ function renderChips(){document.querySelectorAll('.oblOnly').forEach(el=>el.styl
 /* ---- selector ---- */
 let mode='sel';
 function visible(){const q=$('q').value.trim().toLowerCase(),f=$('fst').value,FF=f.startsWith('f:')?fById(f.slice(2)):null;return cases().filter(c=>{const u=peek(c.id);if(editF&&!folderEdit&&!inF(editF,c))return false;if(FF&&!inF(FF,c))return false;if(q&&!c.n.toLowerCase().includes(q)&&!c.g.toLowerCase().includes(q))return false;if(c.neg&&S.showNeg===false)return false;if(f==='sel')return u.sel;if(f==='norm')return !c.neg;if(f==='negs')return !!c.neg;if(f&&!FF)return u.st===f;return true})}
-function tileHTML(c){const u=peek(c.id);return `<div class="tile${(editF?inF(editF,c):u.sel)?' sel':''}${c.neg?' neg':''}" data-tile="${c.id}"><span class="ck2">✦</span><button class="tg" data-tg="${c.id}"><img loading="lazy" alt="" src="${img(c)}"><span class="nm">${esc(c.n)}</span></button><button class="inf" data-inf="${c.id}" aria-label="Detalles de ${esc(c.n)}">i</button><div class="bar ${u.st}"></div></div>`}
+function tileHTML(c){const u=peek(c.id);return `<div class="tile${(editF?(inF(editF,c)&&(folderEdit||!fOff(editF,c))):u.sel)?' sel':''}${c.neg?' neg':''}" data-tile="${c.id}"><span class="ck2">✦</span><button class="tg" data-tg="${c.id}"><img loading="lazy" alt="" src="${img(c)}"><span class="nm">${esc(c.n)}</span></button><button class="inf" data-inf="${c.id}" aria-label="Detalles de ${esc(c.n)}">i</button><div class="bar ${u.st}"></div></div>`}
 function renderSelector(){const vis=visible(),groups=[];vis.forEach(c=>{let g=groups.find(x=>x.n===c.g);if(!g)groups.push(g={n:c.g,cs:[]});g.cs.push(c)});
   const filtered=$('q').value.trim()||$('fst').value, openAll=filtered||S.cur==='OBL';
-  $('groups').innerHTML=groups.length?groups.map((g,i)=>{const ns=g.cs.filter(c=>editF?inF(editF,c):peek(c.id).sel).length;const op=openAll||openG.has(g.n);
-    return `<details class="grp" data-g="${esc(g.n)}"${op?' open':''}><summary>${esc(g.n)} <span class="lbl gcount">${g.cs.length} casos · ${ns} ${editF?'en la carpeta':'seleccionados'}</span></summary><div class="gbody"><div class="row"><button class="btn" data-gall="${esc(g.n)}">Seleccionar grupo</button><button class="btn" data-gnone="${esc(g.n)}">Quitar grupo</button></div><div class="grid">${op?g.cs.map(tileHTML).join(''):''}</div></div></details>`}).join(''):(editF&&!folderEdit&&!fMembers(editF).length?'<div class="empty">Esta carpeta está vacía. Toca «Agregar o quitar casos».</div>':'<div class="empty">Ningún caso coincide.</div>');
+  $('groups').innerHTML=groups.length?groups.map((g,i)=>{const ns=g.cs.filter(c=>editF?(inF(editF,c)&&(folderEdit||!fOff(editF,c))):peek(c.id).sel).length;const op=openAll||openG.has(g.n);
+    return `<details class="grp" data-g="${esc(g.n)}"${op?' open':''}><summary>${esc(g.n)} <span class="lbl gcount">${g.cs.length} casos · ${ns} ${editF?(folderEdit?'en la carpeta':'activos'):'seleccionados'}</span></summary><div class="gbody"><div class="row"><button class="btn" data-gall="${esc(g.n)}">Seleccionar grupo</button><button class="btn" data-gnone="${esc(g.n)}">Quitar grupo</button></div><div class="grid">${op?g.cs.map(tileHTML).join(''):''}</div></div></details>`}).join(''):(editF&&!folderEdit&&!fMembers(editF).length?'<div class="empty">Esta carpeta está vacía. Toca «Agregar o quitar casos».</div>':'<div class="empty">Ningún caso coincide.</div>');
   updInfo();renderFbar()}
-function updCounts(){const vis=visible();document.querySelectorAll('details.grp').forEach(d=>{const cs=vis.filter(c=>c.g===d.dataset.g),ns=cs.filter(c=>editF?inF(editF,c):peek(c.id).sel).length,el=d.querySelector('.gcount');if(el)el.textContent=`${cs.length} casos · ${ns} ${editF?'en la carpeta':'seleccionados'}`})}
-function updInfo(){updCounts();const all=cases();$('selInfo').textContent=editF?`${fMembers(editF).length} casos en la carpeta «${editF.name}»`:`${all.filter(c=>peek(c.id).sel).length} de ${all.length} casos seleccionados para el drill`}
+function updCounts(){const vis=visible();document.querySelectorAll('details.grp').forEach(d=>{const cs=vis.filter(c=>c.g===d.dataset.g),ns=cs.filter(c=>editF?(inF(editF,c)&&(folderEdit||!fOff(editF,c))):peek(c.id).sel).length,el=d.querySelector('.gcount');if(el)el.textContent=`${cs.length} casos · ${ns} ${editF?(folderEdit?'en la carpeta':'activos'):'seleccionados'}`})}
+function updInfo(){updCounts();const all=cases();$('selInfo').textContent=editF?(folderEdit?`${fMembers(editF).length} casos en la carpeta «${editF.name}»`:`${fMembers(editF).filter(c=>!fOff(editF,c)).length} de ${fMembers(editF).length} casos activos para el drill · toca un caso para activarlo o quitarlo`):`${all.filter(c=>peek(c.id).sel).length} de ${all.length} casos seleccionados para el drill`}
 const openG=new Set();
 $('groups').addEventListener('toggle',e=>{const d=e.target;if(!d.matches('details.grp'))return;const g=d.dataset.g;if(d.open){openG.add(g);const gr=d.querySelector('.grid');if(!gr.children.length)gr.innerHTML=visible().filter(c=>c.g===g).map(tileHTML).join('')}else openG.delete(g)},true);
 function refreshTile(id){const el=document.querySelector(`[data-tile="${id}"]`);if(el)el.outerHTML=tileHTML(byId(id))}
-function setSel(list,v){if(editF){list.forEach(c=>setF(editF,c,v));save();renderSelector();pick();showCase();return}list.forEach(c=>{ud(c.id).sel=v;const p=S.pairSel&&S.cur==='OBL'?pair(c):null;if(p)ud(p.id).sel=v});save();renderSelector();pick();showCase()}
+function setSel(list,v){if(editF&&!folderEdit){const o=new Set(editF.off||[]);list.filter(c=>inF(editF,c)).forEach(c=>v?o.delete(c.id):o.add(c.id));editF.off=[...o];save();renderSelector();pick();showCase();return}if(editF){list.forEach(c=>setF(editF,c,v));save();renderSelector();pick();showCase();return}list.forEach(c=>{ud(c.id).sel=v;const p=S.pairSel&&S.cur==='OBL'?pair(c):null;if(p)ud(p.id).sel=v});save();renderSelector();pick();showCase()}
 
 /* ---- detail sheet ---- */
 let det=null;
@@ -562,6 +562,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(fed)closeFolder(
 let editF=null,fed=null;
 const fById=id=>S.folders.find(f=>f.id===id);
 const fTerms=f=>(f.q||'').toLowerCase().split(',').map(t=>t.trim()).filter(Boolean);
+const fOff=(f,c)=>(f.off||[]).includes(c.id);
 function inF(f,c){if((f.ex||[]).includes(c.id))return false;if((f.ids||[]).includes(c.id))return true;const t=fTerms(f);if(!t.length||(c.neg&&f.noNeg))return false;const n=c.n.toLowerCase();return t.some(x=>n.includes(x))}
 const fMembers=f=>(D[f.set]||[]).filter(c=>inF(f,c));
 function toggleF(f,c){f.ids=f.ids||[];f.ex=f.ex||[];if(inF(f,c)){f.ids=f.ids.filter(i=>i!==c.id);if(inF(f,c))f.ex.push(c.id)}else{f.ex=f.ex.filter(i=>i!==c.id);if(!inF(f,c))f.ids.push(c.id)}}
@@ -615,11 +616,11 @@ async function folderClick(e){if(e.target.id==='sheet'||e.target.closest('[data-
   if(b.hasAttribute('data-fpick')){const f=commitFolder();if(S.cur!==f.set)await switchSet(f.set);editF=f;mode='sel';document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x.dataset.mode==='sel'));goTab('selector');renderSelector();window.scrollTo(0,0);return}
   if(b.hasAttribute('data-fdel')){if(!fed.del){fed.del=true;b.textContent='¿Seguro? Toca otra vez';return}const o=fed.o;S.folders=S.folders.filter(f=>f!==o);S.folders.forEach(k=>{if(k.parent===o.id){delete k.parent;k.t=Date.now()}});S.fdel=[...new Set([...(S.fdel||[]),o.id])];SETS.forEach(k=>{if(S.af[k]===o.id)S.af[k]=null});if(editF===o)editF=null;save();closeFolder();renderSelector();renderPractice();pick();showCase();renderStats();toast('Carpeta eliminada')}}
 $('sheet').addEventListener('input',e=>{if(!fed)return;if(e.target.id==='fQ'){fed.d.q=e.target.value;fPrev()}});
-function renderFbar(){renderFolders();$('selector').classList.toggle('fclean',!!editF&&!folderEdit);const fb=$('fbar');fb.hidden=!editF;if(!editF)return;fb.innerHTML=`${folderEdit?'<p class="note" style="margin:0 0 8px">Toca casos para agregarlos o quitarlos.</p>':''}<div class="fbBtns"><button class="btn${folderEdit?' pri':''}" id="fToggle">${folderEdit?'Listo':'Editar casos'}</button><button class="btn" id="fEdit">Ajustes</button>${folderEdit?'':'<button class="btn pri" id="fPlay">Practicar</button>'}</div>`}
+function renderFbar(){renderFolders();$('selector').classList.toggle('fclean',!!editF&&!folderEdit);const fb=$('fbar');fb.hidden=!editF;if(!editF)return;fb.innerHTML=`${folderEdit?'<p class="note" style="margin:0 0 8px">Toca casos para agregarlos o quitarlos.</p>':''}<div class="fbBtns"><button class="btn${folderEdit?' pri':''}" id="fToggle">${folderEdit?'Listo':'Editar casos'}</button><button class="btn" id="fEdit">Ajustes</button>${folderEdit?'':'<button class="btn pri" id="fPlay">Practicar</button>'}</div>${folderEdit?'':'<div class="fbBtns" style="margin-top:6px"><button class="btn" id="fAllOn">Activar todos</button><button class="btn" id="fAllOff">Quitar todos</button></div>'}`}
 
 /* ---- drill ---- */
 let cur=null,curScr='',lastId=null,curX2=false;
-function pool(){if(isToday()){const t=today();return cases().filter(c=>{const u=peek(c.id);return u.lv!=null&&u.due<=t&&u.st!=='dominado'})}const F=activeF();return cases().filter(c=>{const u=peek(c.id);return (F?inF(F,c):u.sel)&&!(S.skipDom&&u.st==='dominado')})}
+function pool(){if(isToday()){const t=today();return cases().filter(c=>{const u=peek(c.id);return u.lv!=null&&u.due<=t&&u.st!=='dominado'})}const F=activeF();return cases().filter(c=>{const u=peek(c.id);return (F?inF(F,c)&&!fOff(F,c):u.sel)&&!(S.skipDom&&u.st==='dominado')})}
 function pick(){const p=pool();if(!p.length){cur=null;return}const cand=p.length>1?p.filter(c=>c.id!==lastId):p;
   if(!S.smart){cur=rnd(cand)}else{const av=p.map(c=>avg(peek(c.id))).filter(x=>x!=null),mean=av.length?av.reduce((a,b)=>a+b,0)/av.length:0;
     const w=cand.map(c=>{const u=peek(c.id),sw={pendiente:2,aprendiendo:3,dominado:1}[u.st],a=avg(u);const slow=a==null||!mean?1.6:Math.min(3,Math.max(.5,a/mean));return sw*slow*(1+2*failRate(u))});
@@ -669,11 +670,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(b.id==='fEdit'&&editF){openFolder(editF,false);return}
   if(b.id==='fPlay'){goTab('drill');window.scrollTo(0,0);return}
   if(b.id==='fPick'){openFolderList();return}
+  if((b.id==='fAllOn'||b.id==='fAllOff')&&editF){editF.off=b.id==='fAllOff'?fMembers(editF).map(c=>c.id):[];save();renderSelector();if(activeF()===editF){pick();showCase()}return}
   if(b.id==='newF'){openFolder({id:'f'+Date.now().toString(36),name:'',set:S.cur,q:'',ids:[],ex:[],noNeg:false},true);return}
   if(b.dataset.set){if(b.dataset.set!==S.cur){lastRec=null;$('last').style.display='none';switchSet(b.dataset.set)}return}
   if(b.dataset.x2){S.x2=b.dataset.x2;save();document.querySelectorAll('[data-x2]').forEach(x=>x.classList.toggle('on',x===b));pick();showCase();return}
   if(b.dataset.mode){mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));return}
-  if(b.dataset.tg&&editF&&!folderEdit&&mode==='sel'){openDet(b.dataset.tg);return}
+  if(b.dataset.tg&&editF&&!folderEdit&&mode==='sel'){const c=byId(b.dataset.tg),o=new Set(editF.off||[]);o.has(c.id)?o.delete(c.id):o.add(c.id);editF.off=[...o];save();refreshTile(b.dataset.tg);updInfo();renderFbar();if(activeF()===editF){if(!cur||!pool().includes(cur)){pick();showCase()}}return}
   if(b.dataset.tg&&editF&&mode==='sel'){toggleF(editF,byId(b.dataset.tg));save();refreshTile(b.dataset.tg);updInfo();renderFbar();if(activeF()===editF){pick();showCase()}return}
   if(b.dataset.tg){const u=ud(b.dataset.tg);if(mode==='sel'){u.sel=!u.sel;const p=S.pairSel&&S.cur==='OBL'?pair(byId(b.dataset.tg)):null;if(p&&p.id!==+b.dataset.tg){ud(p.id).sel=u.sel;refreshTile(p.id)}}else u.st=ST[(ST.indexOf(u.st)+1)%3];save();refreshTile(b.dataset.tg);
     if(mode==='sel'){updInfo();if(!cur||!pool().includes(cur)){pick();showCase()}else showCase()}else toast(STL[u.st]);renderStats();return}
@@ -960,7 +962,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v47 · 29 nov';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v48 · 29 nov';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
