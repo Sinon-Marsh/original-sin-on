@@ -104,6 +104,7 @@ section{display:none}section.on{display:block}
 .angWarn{font:600 9.5px/1.15 Inter,sans-serif;font-style:normal;color:#c0453a;text-align:center;max-width:76px;margin-top:2px}
 .dScr{margin-top:14px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.dScrRow{display:flex;align-items:center;gap:12px;margin-top:4px}.dScrRow b{flex:1;font:400 19px/1.35 Inter,sans-serif;letter-spacing:.01em}.dScrRow .btn{flex:none;min-height:36px;padding:4px 14px}
 .p2Row{padding:9px 2px;border-bottom:1px solid var(--line);display:grid;gap:3px}.p2Row b{display:block;font:400 16px/1.3 Inter,sans-serif}.p2Row .lbl{display:block;font-size:11.5px}.p2Row.rec{background:rgba(127,127,127,.08);border-radius:10px;padding:9px 8px}.recB{font:600 10.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;font-style:normal;color:var(--ink)}.p2n{font:italic 500 15px 'Cormorant Garamond',serif;color:var(--mute)}.p2n i{font-style:normal;color:var(--ink);font-size:12px}
+#diagBox{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:10px 6px}#diagBox[hidden]{display:none!important}.diagQ{text-align:center;font:italic 500 26px 'Cormorant Garamond',serif;margin:0}.diagBtns{display:grid;gap:10px}.diagBtns .btn{min-height:64px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:12px}.diagBtns b{font-size:22px;font-weight:400}#diagUndo{align-self:center;min-height:36px;font-size:13px}
 .fGrp{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:16px 0 2px}
 .fRow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;text-align:left}
 .fRow .frN{flex:1;font:500 18px/1.15 'Cormorant Garamond',serif}.fRow small{display:block;font:12px Inter,sans-serif;color:var(--mute);margin-top:2px}
@@ -341,6 +342,16 @@ a{color:inherit}
     <div id="time">0.00</div>
     <div class="hint" id="hint">Mantén presionado y suelta para iniciar</div>
   </div>
+  <div id="diagBox" hidden>
+    <div class="lbl c" id="diagCount"></div>
+    <p class="diagQ">¿Te sabes este caso?</p>
+    <div class="diagBtns">
+      <button class="btn" data-dg="know"><b>✓</b>Me lo sé</button>
+      <button class="btn" data-dg="learn"><b>✕</b>No me lo sé</button>
+      <button class="btn" data-dg="dislike"><b>↺</b>No me gusta la solución</button>
+    </div>
+    <button class="btn" id="diagUndo" hidden>Deshacer el anterior</button>
+  </div>
   <div class="card" id="last">
     <div class="lbl" style="margin-bottom:6px">¿Cómo salió?</div>
     <div class="seg fbSeg" role="group" aria-label="Cómo salió" style="margin-bottom:12px"><button data-fb="ok" class="on" aria-label="Bien"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><small>Bien</small></button><button data-fb="rec" aria-label="Reconocer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><small>Reconocer</small></button><button data-fb="flu" aria-label="Fluidez"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12c2-3.5 4.5-3.5 6.3 0s4.4 3.5 6.3 0 4.3-3.5 6.4 0"/></svg><small>Fluidez</small></button><button data-fb="exe" aria-label="Error"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg><small>Error</small></button></div>
@@ -367,7 +378,7 @@ a{color:inherit}
   <div class="row setChips"></div>
   <div class="row" style="margin-top:8px"><label class="lbl" for="practice">Practicar</label><select id="practice" style="flex:1;width:auto"></select></div>
   <div class="row" style="margin-top:8px"><label class="ck"><input type="checkbox" id="smart">Repaso inteligente</label><label class="ck"><input type="checkbox" id="skipDom">Excluir dominados</label><label class="ck"><input type="checkbox" id="alwaysAlg">Mostrar siempre el algoritmo</label></div>
-  <div class="row" style="margin-top:8px"><label class="ck"><input type="checkbox" id="diagChk">Modo diagnóstico: cada caso sale 1 vez; si sale Bien (sin ver algoritmo) queda como dominado, si no, queda pendiente para aprender</label></div>
+  <div class="row" style="margin-top:8px"><label class="ck"><input type="checkbox" id="diagChk">Modo diagnóstico: sin cronómetro, cada caso sale 1 vez y tú dices si te lo sabes</label></div>
   <div class="row" style="margin-top:10px;align-items:center;gap:10px"><span class="lbl" style="flex:1">Dibujo de la capa de abajo: si no coincide con tu cubo al voltearlo, gíralo hasta que coincida.</span><button class="btn" id="botRotBtn" type="button">Girar 90° ↻</button></div>
   </details>
 </section>
@@ -630,6 +641,10 @@ function renderFbar(){renderFolders();$('selector').classList.toggle('fclean',!!
 
 /* ---- drill ---- */
 let cur=null,curScr='',lastId=null,curX2=false;
+let diagLast=null;
+function syncDiag(){const on=!!DIAG;$('diagBox').hidden=!on;$('pad').hidden=on;if(on){$('last').style.display='none';const n=pool().length;$('diagCount').textContent=n?`Quedan ${n} por diagnosticar`:'Diagnóstico terminado ✓ — apaga el modo en ⚙'}$('diagUndo').hidden=!diagLast}
+document.querySelectorAll('[data-dg]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(!cur)return;const u=ud(cur.id),k=b.dataset.dg;diagLast={id:cur.id,prev:{st:u.st,dg:u.dg,dl:u.dl}};u.dg=today();if(k==='know'){u.st='dominado';delete u.dl}else{u.st='pendiente';if(k==='dislike')u.dl=1;else delete u.dl}save();pick();showCase();syncDiag()});
+$('diagUndo').onclick=e=>{e.stopPropagation();if(!diagLast)return;const u=ud(diagLast.id);Object.assign(u,diagLast.prev);if(u.dl==null)delete u.dl;if(u.dg==null)delete u.dg;cur=byId(diagLast.id);curScr=scramble(cur);diagLast=null;save();showCase();syncDiag()};
 let DIAG=(()=>{try{return localStorage.getItem('sinDiag')==='1'}catch(_){return false}})();
 function pool(){if(DIAG){const F=activeF(),t=today();return cases().filter(c=>{const u=peek(c.id);return (F?inF(F,c)&&!fOff(F,c):u.sel)&&u.st!=='dominado'&&u.dg!==t})}if(isToday()){const t=today();return cases().filter(c=>{const u=peek(c.id);return u.lv!=null&&u.due<=t&&u.st!=='dominado'})}const F=activeF();return cases().filter(c=>{const u=peek(c.id);return (F?inF(F,c)&&!fOff(F,c):u.sel)&&!(S.skipDom&&u.st==='dominado')})}
 function pick(){const p=pool();if(!p.length){cur=null;return}const cand=p.length>1?p.filter(c=>c.id!==lastId):p;
@@ -638,7 +653,7 @@ function pick(){const p=pool();if(!p.length){cur=null;return}const cand=p.length
     let r=Math.random()*w.reduce((a,b)=>a+b,0);cur=cand[cand.length-1];for(let i=0;i<cand.length;i++){r-=w[i];if(r<=0){cur=cand[i];break}}}
   const pp=S.cur==='OBL'?pair(cur):null;curX2=!!pp&&pp.id!==cur.id&&false;
   curScr=scramble(curX2?pp:cur)}
-function showCase(){const p=pool();setTimeout(renderRecog);peeked=false;setTimeout(renderPeek);$('curImg').hidden=!cur;if(cur){$('curImg').src=img(cur)}$('curName').textContent=cur?cur.n:(isToday()?'Plan de hoy completo. Mañana hay más.':(DIAG?'Diagnóstico terminado ✓ — apaga el modo en ⚙':'Sin casos: elige casos en el Selector'));{const g=cur?(peek(own(cur).id).gr||''):'';$('grip').hidden=!cur;if(cur){$('grip').className='grip '+(g||'none');$('gripImg').src='assets/grip-'+(g||'none')+'.png';$('gripImg').alt=g==='u'?'Agarre u':g==='d'?'Agarre d':'Agarre sin marcar'}}$('scr').textContent=cur?curScr:'—';const F=activeF();$('poolInfo').textContent=cur?`${p.length} caso${p.length>1?'s':''} en rotación${F?` · carpeta «${F.name}»`:''}`:(F?`La carpeta «${F.name}» no tiene casos disponibles`:'Selecciona casos en la pestaña Selector')}
+function showCase(){const p=pool();setTimeout(renderRecog);setTimeout(syncDiag);peeked=false;setTimeout(renderPeek);$('curImg').hidden=!cur;if(cur){$('curImg').src=img(cur)}$('curName').textContent=cur?cur.n:(isToday()?'Plan de hoy completo. Mañana hay más.':(DIAG?'Diagnóstico terminado ✓ — apaga el modo en ⚙':'Sin casos: elige casos en el Selector'));{const g=cur?(peek(own(cur).id).gr||''):'';$('grip').hidden=!cur;if(cur){$('grip').className='grip '+(g||'none');$('gripImg').src='assets/grip-'+(g||'none')+'.png';$('gripImg').alt=g==='u'?'Agarre u':g==='d'?'Agarre d':'Agarre sin marcar'}}$('scr').textContent=cur?curScr:'—';const F=activeF();$('poolInfo').textContent=cur?`${p.length} caso${p.length>1?'s':''} en rotación${F?` · carpeta «${F.name}»`:''}`:(F?`La carpeta «${F.name}» no tiene casos disponibles`:'Selecciona casos en la pestaña Selector')}
 const pad=$('pad'),tEl=$('time');let state='idle',t0=0,raf=0,holdT=0,justStopped=false,lastRec=null;
 function tick(){tEl.textContent=((performance.now()-t0)/1000).toFixed(2);raf=requestAnimationFrame(tick)}
 function down(){if(state==='run'){stop();justStopped=true;return}if(!cur){toast('No hay casos seleccionados');return}
@@ -793,7 +808,7 @@ $('algPeek').onclick=e=>{e.stopPropagation();peeked=!peeked||S.alwaysAlg;renderP
 const drillDet=e=>{e.stopPropagation();if(!cur)return;peeked=true;renderPeek();openDet(cur.id)};
 $('allAlg').onclick=drillDet;$('curImg').addEventListener('click',drillDet);$('curName').addEventListener('click',drillDet);
 $('sheet').addEventListener('click',()=>setTimeout(()=>{if(cur)renderPeek()},60));
-$('diagChk').checked=DIAG;$('diagChk').onchange=e=>{DIAG=e.target.checked;try{localStorage.setItem('sinDiag',DIAG?'1':'0')}catch(_){}toast(DIAG?'Modo diagnóstico activado':'Modo diagnóstico apagado');pick();showCase()};
+$('diagChk').checked=DIAG;$('diagChk').onchange=e=>{DIAG=e.target.checked;try{localStorage.setItem('sinDiag',DIAG?'1':'0')}catch(_){}toast(DIAG?'Modo diagnóstico activado':'Modo diagnóstico apagado');diagLast=null;pick();showCase();syncDiag()};
 $('alwaysAlg').checked=!!S.alwaysAlg;$('alwaysAlg').onchange=e=>{S.alwaysAlg=e.target.checked;save();renderPeek()};
 $('promoBtn').onclick=()=>{if(!lastRec)return;lastRec.u.st='dominado';save();$('promo').hidden=true;renderLearn();renderStats();if(isToday()){pick();showCase()}toast('Marcado como dominado')};
 
@@ -903,7 +918,7 @@ applyMode();
 /* ---- sync with GitHub ---- */
 const GHK='sq1trainer.gh',PLANK='sq1trainer.plan';
 const saveGh=()=>{try{localStorage.setItem(GHK,JSON.stringify(gh))}catch(e){}};
-function strip(u){return {sel:!!u.sel,st:u.st||'pendiente',ai:u.ai??null,ca:u.ca||'',gr:u.gr||'',no:u.no||'',...(u.lv!=null?{lv:u.lv,due:u.due}:{}),...(u.dg?{dg:u.dg}:{}),r:(u.r||[]).slice(-60)}}
+function strip(u){return {sel:!!u.sel,st:u.st||'pendiente',ai:u.ai??null,ca:u.ca||'',gr:u.gr||'',no:u.no||'',...(u.lv!=null?{lv:u.lv,due:u.due}:{}),...(u.dg?{dg:u.dg}:{}),...(u.dl?{dl:1}:{}),r:(u.r||[]).slice(-60)}}
 function metaOf(){return JSON.stringify({cur:S.cur,smart:!!S.smart,skipDom:!!S.skipDom,x2:S.x2||'off',showNeg:S.showNeg!==false,pairSel:!!S.pairSel,folders:S.folders,af:S.af,learn:S.learn||null,alwaysAlg:!!S.alwaysAlg,dmode:S.dmode||'timer',tdone:S.tdone||null,srcF:S.srcF||'all',fdel:S.fdel||[]})}
 function ckey(k,id){return k+'_'+id}
 function stampLocal(){const now=Date.now();for(const f of S.folders||[]){const {t,...rest}=f,b=JSON.stringify(rest),key='F:'+f.id;if(localCache[key]!==b){if(localCache[key]!==undefined||!f.t)f.t=now;localCache[key]=b}}for(const k of SETS)for(const [id,u] of Object.entries(S.u[k]||{})){const b=JSON.stringify(strip(u)),key=ckey(k,id);if(localCache[key]!==b){if(localCache[key]!==undefined||!u.t)u.t=now;localCache[key]=b}}
@@ -975,7 +990,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v53 · 30 nov';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v54 · 30 nov';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
