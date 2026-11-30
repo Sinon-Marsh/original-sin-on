@@ -314,6 +314,7 @@ a{color:inherit}
     </select>
   </div>
   <div class="row oblOnly" style="margin-top:8px"><label class="ck"><input type="checkbox" id="negChk">Mostrar negativos</label></div>
+  <div class="row pblOnly" style="margin-top:8px;align-items:center;gap:10px"><span class="lbl">Ver casos por</span><div class="seg" role="group" aria-label="Agrupar"><button data-gby="name">Nombre</button><button data-gby="cuts">Cortes</button></div></div>
   <div class="row modeRow" style="margin-top:8px;justify-content:space-between">
     <div class="seg" role="group" aria-label="Al tocar un caso"><button data-mode="sel" class="on">Tocar: seleccionar</button><button data-mode="st">Tocar: cambiar estado</button></div>
     <div class="row"><button class="btn" id="selVis">Seleccionar visibles</button><button class="btn" id="unselVis">Quitar visibles</button></div>
@@ -519,12 +520,18 @@ function renderChips(){document.querySelectorAll('.oblOnly').forEach(el=>el.styl
 let mode='sel';
 function visible(){const q=$('q').value.trim().toLowerCase(),f=$('fst').value,FF=f.startsWith('f:')?fById(f.slice(2)):null;return cases().filter(c=>{const u=peek(c.id);if(editF&&!folderEdit&&!inF(editF,c))return false;if(FF&&!inF(FF,c))return false;if(q&&!c.n.toLowerCase().includes(q)&&!c.g.toLowerCase().includes(q))return false;if(c.neg&&S.showNeg===false)return false;if(f==='sel')return u.sel;if(f==='norm')return !c.neg;if(f==='negs')return !!c.neg;if(f&&!FF)return u.st===f;return true})}
 function tileHTML(c){const u=peek(c.id);return `<div class="tile${(editF?(inF(editF,c)&&(folderEdit||!fOff(editF,c))):u.sel)?' sel':''}${c.neg?' neg':''}" data-tile="${c.id}"><span class="ck2">✦</span><button class="tg" data-tg="${c.id}"><img loading="lazy" alt="" src="${img(c)}"><span class="nm">${esc(c.n)}</span></button><button class="inf" data-inf="${c.id}" aria-label="Detalles de ${esc(c.n)}">i</button><div class="bar ${u.st}"></div></div>`}
-function renderSelector(){const vis=visible(),groups=[];vis.forEach(c=>{let g=groups.find(x=>x.n===c.g);if(!g)groups.push(g={n:c.g,cs:[]});g.cs.push(c)});
+
+let GBY=(()=>{try{return localStorage.getItem('sinGby')||'name'}catch(_){return 'name'}})();
+const famOf=g=>{if(/^G[ao][lr]$/.test(g))return 'G';if(/^[A-Z][almr]$/.test(g))return g[0];return g};
+function gk(c){if(S.cur!=='PBL')return c.g;if(GBY==='cuts')return c.mc?(c.mc>8?'9+ cortes':c.mc+' cortes')+(c.mc>5?' · PBL2':''):'—';const f=famOf(c.g);if(f===c.g)return c.g;if(f==='G')return 'G · Gal·Gar·Gol·Gor';const sf='BDJKNS'.includes(f)?['a','m']:['l','r'];return `${f} · ${f}${sf[0]}·${f}${sf[1]}`}
+const pairKey=c=>{const [a,b]=c.n.split('|');return [a,b].sort().join('|')+'#'+(a<=b?0:1)};
+function syncGby(){document.querySelectorAll('[data-gby]').forEach(x=>x.classList.toggle('on',x.dataset.gby===GBY));document.querySelectorAll('.pblOnly').forEach(el=>el.style.display=S.cur==='PBL'?'':'none')}
+function renderSelector(){syncGby();const vis=visible(),groups=[];vis.forEach(c=>{const k=gk(c);let g=groups.find(x=>x.n===k);if(!g)groups.push(g={n:k,cs:[]});g.cs.push(c)});if(S.cur==='PBL'){groups.forEach(g=>g.cs.sort((x,y)=>pairKey(x)<pairKey(y)?-1:1));if(GBY==='cuts')groups.sort((a,b)=>parseInt(a.n)-parseInt(b.n))}
   const filtered=$('q').value.trim()||$('fst').value, openAll=filtered||S.cur==='OBL';
   $('groups').innerHTML=groups.length?groups.map((g,i)=>{const ns=g.cs.filter(c=>editF?(inF(editF,c)&&(folderEdit||!fOff(editF,c))):peek(c.id).sel).length;const op=openAll||openG.has(g.n);
     return `<details class="grp" data-g="${esc(g.n)}"${op?' open':''}><summary>${esc(g.n)} <span class="lbl gcount">${g.cs.length} casos · ${ns} ${editF?(folderEdit?'en la carpeta':'activos'):'seleccionados'}</span></summary><div class="gbody"><div class="row"><button class="btn" data-gall="${esc(g.n)}">Seleccionar grupo</button><button class="btn" data-gnone="${esc(g.n)}">Quitar grupo</button></div><div class="grid">${op?g.cs.map(tileHTML).join(''):''}</div></div></details>`}).join(''):(editF&&!folderEdit&&!fMembers(editF).length?'<div class="empty">Esta carpeta está vacía. Toca «Agregar o quitar casos».</div>':'<div class="empty">Ningún caso coincide.</div>');
   updInfo();renderFbar()}
-function updCounts(){const vis=visible();document.querySelectorAll('details.grp').forEach(d=>{const cs=vis.filter(c=>c.g===d.dataset.g),ns=cs.filter(c=>editF?(inF(editF,c)&&(folderEdit||!fOff(editF,c))):peek(c.id).sel).length,el=d.querySelector('.gcount');if(el)el.textContent=`${cs.length} casos · ${ns} ${editF?(folderEdit?'en la carpeta':'activos'):'seleccionados'}`})}
+function updCounts(){const vis=visible();document.querySelectorAll('details.grp').forEach(d=>{const cs=vis.filter(c=>gk(c)===d.dataset.g),ns=cs.filter(c=>editF?(inF(editF,c)&&(folderEdit||!fOff(editF,c))):peek(c.id).sel).length,el=d.querySelector('.gcount');if(el)el.textContent=`${cs.length} casos · ${ns} ${editF?(folderEdit?'en la carpeta':'activos'):'seleccionados'}`})}
 function updInfo(){updCounts();const all=cases();$('selInfo').textContent=editF?(folderEdit?`${fMembers(editF).length} casos en la carpeta «${editF.name}»`:`${fMembers(editF).filter(c=>!fOff(editF,c)).length} de ${fMembers(editF).length} casos activos para el drill · toca un caso para activarlo o quitarlo`):`${all.filter(c=>peek(c.id).sel).length} de ${all.length} casos seleccionados para el drill`}
 const openG=new Set();
 $('groups').addEventListener('toggle',e=>{const d=e.target;if(!d.matches('details.grp'))return;const g=d.dataset.g;if(d.open){openG.add(g);const gr=d.querySelector('.grid');if(!gr.children.length)gr.innerHTML=visible().filter(c=>c.g===g).map(tileHTML).join('')}else openG.delete(g)},true);
@@ -671,6 +678,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(b.id==='fToggle'&&editF){folderEdit=!folderEdit;renderSelector();return}
   if(b.id==='fEdit'&&editF){openFolder(editF,false);return}
   if(b.id==='fPlay'){goTab('drill');window.scrollTo(0,0);return}
+  if(b.dataset.gby){GBY=b.dataset.gby;try{localStorage.setItem('sinGby',GBY)}catch(_){}openG.clear();renderSelector();return}
   if(b.id==='fPick'){openFolderList();return}
   if((b.id==='fAllOn'||b.id==='fAllOff')&&editF){editF.off=b.id==='fAllOff'?fMembers(editF).map(c=>c.id):[];save();renderSelector();if(activeF()===editF){pick();showCase()}return}
   if(b.id==='newF'){openFolder({id:'f'+Date.now().toString(36),name:'',set:S.cur,q:'',ids:[],ex:[],noNeg:false},true);return}
@@ -682,8 +690,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(b.dataset.tg){const u=ud(b.dataset.tg);if(mode==='sel'){u.sel=!u.sel;const p=S.pairSel&&S.cur==='OBL'?pair(byId(b.dataset.tg)):null;if(p&&p.id!==+b.dataset.tg){ud(p.id).sel=u.sel;refreshTile(p.id)}}else u.st=ST[(ST.indexOf(u.st)+1)%3];save();refreshTile(b.dataset.tg);
     if(mode==='sel'){updInfo();if(!cur||!pool().includes(cur)){pick();showCase()}else showCase()}else toast(STL[u.st]);renderStats();return}
   if(b.dataset.inf){openDet(b.dataset.inf);return}
-  if(b.dataset.gall){setSel(visible().filter(c=>c.g===b.dataset.gall),true);return}
-  if(b.dataset.gnone){setSel(visible().filter(c=>c.g===b.dataset.gnone),false);return}
+  if(b.dataset.gall){setSel(visible().filter(c=>gk(c)===b.dataset.gall),true);return}
+  if(b.dataset.gnone){setSel(visible().filter(c=>gk(c)===b.dataset.gnone),false);return}
 });
 $('selVis').onclick=()=>setSel(visible(),true);
 $('unselVis').onclick=()=>setSel(visible(),false);
@@ -964,7 +972,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v49 · 30 nov';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v50 · 30 nov';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
