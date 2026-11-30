@@ -523,7 +523,7 @@ function tileHTML(c){const u=peek(c.id);return `<div class="tile${(editF?(inF(ed
 
 let GBY=(()=>{try{return localStorage.getItem('sinGby')||'name'}catch(_){return 'name'}})();
 const famOf=g=>{if(/^G[ao][lr]$/.test(g))return 'G';if(/^[A-Z][almr]$/.test(g))return g[0];return g};
-function gk(c){if(S.cur!=='PBL')return c.g;if(GBY==='cuts')return c.mc?(c.mc>8?'9+ cortes':c.mc+' cortes')+(c.mc>5?' · PBL2':''):'—';const f=famOf(c.g);if(f===c.g)return c.g;if(f==='G')return 'G · Gal·Gar·Gol·Gor';const sf='BDJKNS'.includes(f)?['a','m']:['l','r'];return `${f} · ${f}${sf[0]}·${f}${sf[1]}`}
+function gk(c){if(S.cur!=='PBL')return c.g;if(GBY==='cuts')return c.mc?(c.mc>8?'9+ cortes':c.mc+' cortes')+(c.mc>5?' · PBL2':''):'—';const f=famOf(c.g);if(editF){const [a,b]=c.n.split('|').map(famOf);return a===b?a:[a,b].sort().join(' ↔ ')}if(f===c.g)return c.g;if(f==='G')return 'G · Gal·Gar·Gol·Gor';const sf='BDJKNS'.includes(f)?['a','m']:['l','r'];return `${f} · ${f}${sf[0]}·${f}${sf[1]}`}
 const pairKey=c=>{const [a,b]=c.n.split('|');return [a,b].sort().join('|')+'#'+(a<=b?0:1)};
 function syncGby(){document.querySelectorAll('[data-gby]').forEach(x=>x.classList.toggle('on',x.dataset.gby===GBY));document.querySelectorAll('.pblOnly').forEach(el=>el.style.display=S.cur==='PBL'?'':'none')}
 function renderSelector(){syncGby();const vis=visible(),groups=[];vis.forEach(c=>{const k=gk(c);let g=groups.find(x=>x.n===k);if(!g)groups.push(g={n:k,cs:[]});g.cs.push(c)});if(S.cur==='PBL'){groups.forEach(g=>g.cs.sort((x,y)=>pairKey(x)<pairKey(y)?-1:1));if(GBY==='cuts')groups.sort((a,b)=>parseInt(a.n)-parseInt(b.n))}
@@ -534,7 +534,7 @@ function renderSelector(){syncGby();const vis=visible(),groups=[];vis.forEach(c=
 function updCounts(){const vis=visible();document.querySelectorAll('details.grp').forEach(d=>{const cs=vis.filter(c=>gk(c)===d.dataset.g),ns=cs.filter(c=>editF?(inF(editF,c)&&(folderEdit||!fOff(editF,c))):peek(c.id).sel).length,el=d.querySelector('.gcount');if(el)el.textContent=`${cs.length} casos · ${ns} ${editF?(folderEdit?'en la carpeta':'activos'):'seleccionados'}`})}
 function updInfo(){updCounts();const all=cases();$('selInfo').textContent=editF?(folderEdit?`${fMembers(editF).length} casos en la carpeta «${editF.name}»`:`${fMembers(editF).filter(c=>!fOff(editF,c)).length} de ${fMembers(editF).length} casos activos para el drill · toca un caso para activarlo o quitarlo`):`${all.filter(c=>peek(c.id).sel).length} de ${all.length} casos seleccionados para el drill`}
 const openG=new Set();
-$('groups').addEventListener('toggle',e=>{const d=e.target;if(!d.matches('details.grp'))return;const g=d.dataset.g;if(d.open){openG.add(g);const gr=d.querySelector('.grid');if(!gr.children.length)gr.innerHTML=visible().filter(c=>c.g===g).map(tileHTML).join('')}else openG.delete(g)},true);
+$('groups').addEventListener('toggle',e=>{const d=e.target;if(!d.matches('details.grp'))return;const g=d.dataset.g;if(d.open){openG.add(g);const gr=d.querySelector('.grid');if(!gr.children.length){const cs=visible().filter(c=>gk(c)===g);if(S.cur==='PBL')cs.sort((x,y)=>pairKey(x)<pairKey(y)?-1:1);gr.innerHTML=cs.map(tileHTML).join('')}}else openG.delete(g)},true);
 function refreshTile(id){const el=document.querySelector(`[data-tile="${id}"]`);if(el)el.outerHTML=tileHTML(byId(id))}
 function setSel(list,v){if(editF&&!folderEdit){const o=new Set(editF.off||[]);list.filter(c=>inF(editF,c)).forEach(c=>v?o.delete(c.id):o.add(c.id));editF.off=[...o];save();renderSelector();pick();showCase();return}if(editF){list.forEach(c=>setF(editF,c,v));save();renderSelector();pick();showCase();return}list.forEach(c=>{ud(c.id).sel=v;const p=S.pairSel&&S.cur==='OBL'?pair(c):null;if(p)ud(p.id).sel=v});save();renderSelector();pick();showCase()}
 
@@ -972,7 +972,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v50 · 30 nov';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v51 · 30 nov';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
