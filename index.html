@@ -285,6 +285,33 @@ a{color:inherit}
 @media(max-width:600px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style id="skin">/* ===== Barra inferior estilo Ascend sobre la estética original ===== */
+html body{padding-left:0!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}
+/* barra inferior flotante, con marco ornamental */
+html body nav{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;height:auto!important;flex-direction:row!important;justify-content:center!important;align-items:stretch!important;gap:4px!important;padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 10px)!important;border:0!important;background:linear-gradient(to top,var(--bg) 62%,transparent)!important;overflow:visible!important;z-index:30;max-width:none!important;margin:0!important}
+html body nav::before{content:"";position:absolute;left:max(12px,calc(50% - 230px));right:max(12px,calc(50% - 230px));top:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;z-index:-1;}
+html body nav::after{content:"✝";position:absolute;left:50%;top:-1px;transform:translateX(-50%);font-size:11px;line-height:1;color:var(--mute);background:var(--bg);padding:0 6px;border-radius:6px}
+html body nav button[data-tab]{flex:1;max-width:88px;width:auto!important;min-height:52px!important;margin:6px 0;border-radius:15px!important;border:0!important;background:transparent!important;color:var(--mute)!important;font-size:11px!important}
+html body nav button[data-tab]:first-of-type{margin-left:6px}html body nav button[data-tab]:last-of-type{margin-right:6px}
+html body nav button[aria-selected=true]{background:var(--acc)!important;color:var(--accInk)!important;box-shadow:0 0 16px -4px var(--halo)!important}
+html body nav .nIc{width:21px;height:21px}
+html body .railBtn,html body.railShut .railBtn{display:none!important}
+html body .gearNav{display:none!important}
+html body:has(#drill.on) .gearNav{display:grid!important;place-items:center;position:fixed!important;top:14px;right:14px;left:auto!important;bottom:auto!important;width:40px!important;height:40px!important;min-height:0!important;margin:0!important;border-radius:12px!important;border:1px solid var(--line)!important;background:var(--card)!important;color:var(--ink)!important;z-index:31}
+html body #sheet{z-index:40}
+html body #toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important}
+/* toques suaves de lo nuevo: esquinas algo más redondas y segmentados tipo Ascend */
+.card,details.grp,.fPick,.tile,#stats .sum,input,select,textarea{border-radius:12px!important}
+.btn,.ck{border-radius:999px}
+.seg{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:14px!important;padding:4px!important;gap:4px;display:flex}
+.seg button{flex:1;border:0!important;border-radius:10px!important;background:transparent!important;color:var(--mute)!important;min-height:36px;box-shadow:none!important}
+.seg button.on{background:var(--acc)!important;color:var(--accInk)!important;box-shadow:0 0 14px -5px var(--halo)!important}
+#sheetIn{border-radius:20px 20px 0 0!important}
+#sheetIn::before{content:"✝";display:block;text-align:center;font-size:13px;color:var(--mute);margin:-2px auto 8px}
+html body #drill.on{height:calc(100dvh - 20px - 84px - env(safe-area-inset-bottom,0px))!important}
+html body:has(#drill.on){padding-bottom:0}
+html body nav::after{top:-6px;font-size:12px;padding:0 7px}
+</style>
 </head>
 <body>
 <header>
@@ -990,7 +1017,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v54 · 30 nov';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v55 · 1 dic';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
