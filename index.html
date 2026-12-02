@@ -286,6 +286,27 @@ a{color:inherit}
 @media(max-width:600px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>/* ---- vincular con QR ---- */
+.lk-st{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);margin:10px 0 12px}
+.lk-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--faint)}
+.lk-dot.on{background:#7FB77E;box-shadow:0 0 10px #7FB77E}
+.lk-st b{display:block;font-weight:600}.lk-st small{display:block;color:var(--mute);font-size:13px;line-height:1.4}.lk-st small:empty{display:none}
+details.lk-adv{margin-top:14px}details.lk-adv summary{color:var(--mute);cursor:pointer;font-size:14px}
+#lkSheet{position:fixed;inset:0;background:rgb(0 0 0/.7);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:45}
+#lkSheet.on{display:flex}
+#lkIn{background:var(--card);color:var(--ink);width:min(640px,100%);max-height:92vh;overflow:auto;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:16px max(4vw,16px) calc(env(safe-area-inset-bottom,0px) + 26px);text-align:center}
+#lkIn::before{content:"✝";display:block;font-size:13px;color:var(--mute);margin:0 auto 8px}
+#lkIn h2{margin:0}#lkIn .note{margin:6px auto;max-width:36ch}#lkIn .row{justify-content:center;margin-top:14px}
+.lk-qr{width:min(260px,70vw);aspect-ratio:1;margin:14px auto 6px;padding:12px;background:#F4F0E6;border-radius:16px;box-shadow:0 0 30px -8px var(--halo)}
+.lk-qr svg,.lk-qr video{width:100%;height:100%;display:block;border-radius:6px;object-fit:cover}
+.lk-qr.cam{padding:0;background:#000}
+.lk-code{position:relative;display:flex;justify-content:center;gap:10px;margin:14px auto 4px;width:max-content}
+.lk-code span{width:48px;height:58px;display:grid;place-items:center;border:1px solid var(--hair);border-radius:12px;font:500 30px 'Cormorant Garamond',serif;background:var(--bg)}
+.lk-code span.f{border-color:var(--acc);box-shadow:0 0 12px -4px var(--halo)}
+.lk-code input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;caret-color:transparent}
+.lk-err{color:var(--bad,#D27A6E)!important}
+.lk-ok{font-size:54px;line-height:1;margin:4px 0 8px}
+</style>
 <style id="skin">/* ===== Barra inferior estilo Ascend sobre la estética original ===== */
 html body{padding-left:0!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}
 /* barra inferior flotante, con marco ornamental */
@@ -466,13 +487,17 @@ html body nav::after{top:-6px;font-size:12px;padding:0 7px}
 <section id="datos">
   <div class="card">
     <h2>Sincronización</h2>
-    <p class="note" id="syncState">Sin configurar: tu progreso se guarda solo en este dispositivo.</p>
-    <p class="note">Tu progreso se guarda siempre aquí. Con señal se sincroniza con tu repositorio privado de GitHub: así lo compartes entre el teléfono y la PC, y tu coach lo puede leer.</p>
+    <div class="lk-st"><span class="lk-dot" id="lkDot"></span><div><b id="lkTitle">Sin vincular</b><small id="lkRepo"></small><small id="syncState">Tu progreso se guarda solo en este dispositivo.</small></div></div>
+    <p class="note" id="lkHelp">¿Ya usas Sin-on en otro dispositivo? Ábrelo, entra a Datos y toca <b>Vincular otro dispositivo</b>. Escanea el código con la cámara de este, o abre el enlace que te mandes.</p>
+    <div class="row"><button class="btn pri" id="lkShow">Vincular otro dispositivo</button><button class="btn pri" id="lkScan">Escanear código</button><button class="btn" id="ghNow">Sincronizar ahora</button></div>
+    <details class="lk-adv"><summary>Avanzado: repositorio y token</summary>
+    <p class="note">Tu progreso se guarda siempre aquí. Con señal se sincroniza con tu repositorio privado de GitHub: así lo compartes entre el teléfono y la PC, y tu coach lo puede leer. Esto solo hace falta si vas a usar un token nuevo.</p>
     <label class="lbl" for="ghRepo" style="display:block;margin-top:10px">Repositorio de datos</label>
     <input type="text" id="ghRepo" placeholder="usuario/original-sin-on-data" autocomplete="off" autocapitalize="off" spellcheck="false">
     <label class="lbl" for="ghToken" style="display:block;margin-top:10px">Token de GitHub</label>
     <form onsubmit="return false"><input type="password" id="ghToken" placeholder="github_pat_…" autocomplete="off"></form>
-    <div class="row" style="margin-top:10px"><button class="btn pri" id="ghSave">Guardar y sincronizar</button><button class="btn" id="ghNow">Sincronizar ahora</button><button class="btn bad" id="ghForget">Olvidar token</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="ghSave">Guardar y sincronizar</button><button class="btn bad" id="ghForget">Olvidar token</button></div>
+    </details>
   </div>
   <div class="card">
     <h2>Versión</h2>
@@ -503,6 +528,7 @@ html body nav::after{top:-6px;font-size:12px;padding:0 7px}
 </section>
 </main>
 
+<div id="lkSheet" role="dialog" aria-modal="true"><div id="lkIn"></div></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="dName"><div id="sheetIn"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -979,7 +1005,7 @@ function mergeRemote(R){let changed=false;const m=R.meta;const lf=JSON.stringify
     else if(recs.length!==(loc.r||[]).length){loc.r=recs;changed=true}}
   return changed}
 let syncing=false;
-async function sync(){if(!gh.token||!gh.repo){syncMsg('Sin configurar: tu progreso se guarda solo en este dispositivo.');return}
+async function sync(){if(!gh.token||!gh.repo){syncMsg('Tu progreso se guarda solo en este dispositivo.');return}
   if(!navigator.onLine){syncMsg('Sin conexión: se sincroniza cuando vuelva la señal.');return}
   if(syncing)return;syncing=true;clearTimeout(pushT);syncMsg('Sincronizando…');
   try{for(let i=0;i<3;i++){const f=await getFile('progress.json');const changed=f.data?mergeRemote(f.data):false;
@@ -1011,14 +1037,68 @@ try{const cp=JSON.parse(localStorage.getItem(PLANK));if(cp)renderPlan(cp)}catch(
 $('ghRepo').value=gh.repo||'';$('ghToken').value=gh.token?'••••••••':'';
 $('ghSave').onclick=()=>{const repo=$('ghRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,'');const tk=$('ghToken').value.trim();
   if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){syncMsg('Escribe el repositorio como usuario/nombre.');return}gh.repo=repo;if(tk&&!/^•+$/.test(tk))gh.token=tk;if(!gh.token){syncMsg('Falta el token.');return}
-  saveGh();$('ghToken').value='••••••••';sync()};
+  saveGh();$('ghToken').value='••••••••';lkRender();sync()};
 $('ghNow').onclick=()=>sync();
-$('ghForget').onclick=()=>{delete gh.token;saveGh();$('ghToken').value='';syncMsg('Token borrado de este dispositivo.')};
+/* ---- vincular con QR: el QR lleva repo+token cifrados con el código de 4 dígitos (PBKDF2 + AES-GCM) y caduca en 5 min ---- */
+const lkB64=b=>{let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const lkUnb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function lkKey(pin,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lkMake(){const pin=String(crypto.getRandomValues(new Uint16Array(1))[0]%10000).padStart(4,'0');
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),exp=Date.now()+5*60000;
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await lkKey(pin,salt),new TextEncoder().encode(JSON.stringify({r:gh.repo,k:gh.token,e:exp}))));
+  const b=new Uint8Array(29+ct.length);b[0]=1;b.set(salt,1);b.set(iv,17);b.set(ct,29);
+  return {pin,exp,url:location.origin+location.pathname+'#link='+lkB64(b)}}
+async function lkOpen(code,pin){const b=lkUnb64(code);if(b[0]!==1||b.length<45)throw new Error('bad');let pt;
+  try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(17,29)},await lkKey(pin,b.slice(1,17)),b.slice(29))}catch(e){throw new Error('pin')}
+  const o=JSON.parse(new TextDecoder().decode(pt));if(Date.now()>o.e)throw new Error('exp');return o}
+let lkTimer=null,lkStream=null;
+function lkClose(){clearInterval(lkTimer);lkTimer=null;if(lkStream){lkStream.getTracks().forEach(t=>t.stop());lkStream=null}$('lkSheet').classList.remove('on')}
+function lkOpenSheet(html){$('lkIn').innerHTML=html;$('lkSheet').classList.add('on')}
+$('lkSheet').addEventListener('click',e=>{if(e.target.id==='lkSheet'||e.target.closest('[data-lk=close]'))lkClose()});
+function lkRender(){const on=!!(gh.token&&gh.repo);$('lkDot').classList.toggle('on',on);$('lkTitle').textContent=on?'Conectado':'Sin vincular';
+  $('lkRepo').textContent=on?gh.repo:'';$('lkShow').hidden=!on;$('lkScan').hidden=on;$('lkHelp').hidden=on;$('ghNow').hidden=!on}
+function lkLoadQR(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='assets/qrcode.js';s.onload=ok;s.onerror=no;document.head.append(s)})}
+async function lkShow(){if(!gh.token||!gh.repo)return;lkOpenSheet('<h2>Vincular otro dispositivo</h2><p class="note">Preparando el código…</p>');
+  let L;try{[L]=await Promise.all([lkMake(),lkLoadQR()])}catch(e){lkOpenSheet('<h2>Vincular otro dispositivo</h2><p class="note lk-err">No pude generar el código en este navegador.</p><div class="row"><button class="btn" data-lk="close">Cerrar</button></div>');return}
+  const q=qrcode(0,'M');q.addData(L.url);q.make();
+  lkOpenSheet(`<h2>Vincular otro dispositivo</h2><p class="note">Escanéalo con la cámara del teléfono o la laptop nueva.</p>
+    <div class="lk-qr">${q.createSvgTag({cellSize:4,margin:1,scalable:true})}</div><p class="note">Luego escribe este código allá:</p>
+    <div class="lk-code">${[...L.pin].map(d=>`<span>${d}</span>`).join('')}</div><p class="note" id="lkLeft" style="color:var(--faint)"></p>
+    <div class="row"><button class="btn" id="lkCopy">Copiar enlace</button><button class="btn" data-lk="close">Cerrar</button></div>`);
+  const tick=()=>{const s=Math.max(0,Math.round((L.exp-Date.now())/1000));if(!$('lkLeft'))return clearInterval(lkTimer);
+    if(!s){clearInterval(lkTimer);$('lkLeft').innerHTML='Caducó. <button class="btn" id="lkAgain">Generar otro</button>';$('lkAgain').onclick=lkShow;document.querySelector('.lk-qr').style.opacity=.15;return}
+    $('lkLeft').textContent=`Caduca en ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · sin el código, el QR no sirve`};
+  clearInterval(lkTimer);tick();lkTimer=setInterval(tick,1000);
+  $('lkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(L.url);$('lkCopy').textContent='Enlace copiado'}catch(e){$('lkCopy').textContent='No se pudo copiar'}}}
+function lkPin(code,msg){lkOpenSheet(`<h2>Vincular este dispositivo</h2><p class="note${msg?' lk-err':''}" id="lkMsg">${msg||'Escribe el código de 4 dígitos que aparece en tu otro dispositivo.'}</p>
+    <div class="lk-code"><span></span><span></span><span></span><span></span><input id="lkPinIn" inputmode="numeric" autocomplete="one-time-code" maxlength="4" aria-label="Código de 4 dígitos"></div>
+    <div class="row"><button class="btn pri" id="lkGo" disabled>Vincular</button><button class="btn" data-lk="close">Cancelar</button></div>`);
+  const inp=$('lkPinIn'),bx=[...document.querySelectorAll('#lkIn .lk-code span')];
+  const draw=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,4);bx.forEach((b,i)=>{b.textContent=inp.value[i]||'';b.classList.toggle('f',i===Math.min(inp.value.length,3)&&document.activeElement===inp)});$('lkGo').disabled=inp.value.length<4};
+  inp.addEventListener('input',()=>{draw();if(inp.value.length===4)$('lkGo').click()});inp.addEventListener('focus',draw);inp.addEventListener('blur',draw);
+  $('lkGo').onclick=async()=>{const pin=inp.value;if(pin.length<4)return;$('lkGo').disabled=true;$('lkMsg').className='note';$('lkMsg').textContent='Comprobando…';
+    try{const o=await lkOpen(code,pin);gh.repo=o.r;gh.token=o.k;saveGh();$('ghRepo').value=gh.repo;$('ghToken').value='••••••••';lkRender();
+      lkOpenSheet('<div class="lk-ok">✝</div><h2>Vinculado</h2><p class="note">Este dispositivo ya sincroniza con tu progreso. Bajando tus casos, tus carpetas y el plan de hoy…</p><div class="row"><button class="btn pri" data-lk="close">Listo</button></div>');sync()}
+    catch(e){lkPin(code,e.message==='exp'?'Ese código ya caducó. Genera otro en tu otro dispositivo.':e.message==='pin'?'Código incorrecto. Revísalo e inténtalo de nuevo.':'Ese enlace no es válido.')}};
+  draw();setTimeout(()=>inp.focus(),60)}
+function lkFromText(t){const m=/#link=([\w-]+)/.exec(t||'');return m?m[1]:null}
+async function lkScan(){if(!('BarcodeDetector' in window)||!navigator.mediaDevices){lkOpenSheet('<h2>Escanear código</h2><p class="note">Este navegador no puede escanear desde la app. Abre la cámara de tu teléfono y apunta al QR, o abre aquí el enlace que te mandaste.</p><div class="row"><button class="btn" data-lk="close">Entendido</button></div>');return}
+  lkOpenSheet('<h2>Escanear código</h2><p class="note" id="lkScanMsg">Apunta al QR de tu otro dispositivo.</p><div class="lk-qr cam"><video id="lkVid" playsinline muted></video></div><div class="row"><button class="btn" data-lk="close">Cancelar</button></div>');
+  try{lkStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('lkVid');v.srcObject=lkStream;await v.play();
+    const det=new BarcodeDetector({formats:['qr_code']});
+    const loop=async()=>{if(!lkStream)return;try{const r=await det.detect(v);const code=r.map(x=>lkFromText(x.rawValue)).find(Boolean);if(code){lkStream.getTracks().forEach(t=>t.stop());lkStream=null;lkPin(code);return}}catch(e){}setTimeout(loop,250)};loop()}
+  catch(e){if($('lkScanMsg')){$('lkScanMsg').classList.add('lk-err');$('lkScanMsg').textContent='No pude usar la cámara. Revisa el permiso o usa la cámara del teléfono.'}}}
+$('lkShow').onclick=lkShow;$('lkScan').onclick=lkScan;
+{const code=lkFromText(location.hash);if(code){history.replaceState(null,'',location.pathname+location.search);goTab('datos');lkPin(code)}}
+lkRender();
+
+$('ghForget').onclick=()=>{delete gh.token;saveGh();$('ghToken').value='';lkRender();syncMsg('Token borrado de este dispositivo.')};
 window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v56 · 1 dic';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v57 · 1 dic';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
