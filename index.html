@@ -488,8 +488,8 @@ html body nav::after{top:-6px;font-size:12px;padding:0 7px}
   <div class="card">
     <h2>Sincronización</h2>
     <div class="lk-st"><span class="lk-dot" id="lkDot"></span><div><b id="lkTitle">Sin vincular</b><small id="lkRepo"></small><small id="syncState">Tu progreso se guarda solo en este dispositivo.</small></div></div>
-    <p class="note" id="lkHelp">¿Ya usas Sin-on en otro dispositivo? Ábrelo, entra a Datos y toca <b>Vincular otro dispositivo</b>. Escanea el código con la cámara de este, o abre el enlace que te mandes.</p>
-    <div class="row"><button class="btn pri" id="lkShow">Vincular otro dispositivo</button><button class="btn pri" id="lkScan">Escanear código</button><button class="btn" id="ghNow">Sincronizar ahora</button></div>
+    <p class="note" id="lkHelp">¿Ya usas Sin-on en otro dispositivo? Ahí entra a Datos → <b>Vincular otro dispositivo</b> → <b>Copiar enlace</b>, mándatelo (por WhatsApp, por ejemplo) y pégalo aquí con <b>Pegar enlace</b>. Si este dispositivo tiene cámara, también puedes escanear el QR.</p>
+    <div class="row"><button class="btn pri" id="lkShow">Vincular otro dispositivo</button><button class="btn pri" id="lkPaste">Pegar enlace</button><button class="btn" id="lkScan">Escanear código</button><button class="btn" id="ghNow">Sincronizar ahora</button></div>
     <details class="lk-adv"><summary>Avanzado: repositorio y token</summary>
     <p class="note">Tu progreso se guarda siempre aquí. Con señal se sincroniza con tu repositorio privado de GitHub: así lo compartes entre el teléfono y la PC, y tu coach lo puede leer. Esto solo hace falta si vas a usar un token nuevo.</p>
     <label class="lbl" for="ghRepo" style="display:block;margin-top:10px">Repositorio de datos</label>
@@ -1057,7 +1057,7 @@ function lkClose(){clearInterval(lkTimer);lkTimer=null;if(lkStream){lkStream.get
 function lkOpenSheet(html){$('lkIn').innerHTML=html;$('lkSheet').classList.add('on')}
 $('lkSheet').addEventListener('click',e=>{if(e.target.id==='lkSheet'||e.target.closest('[data-lk=close]'))lkClose()});
 function lkRender(){const on=!!(gh.token&&gh.repo);$('lkDot').classList.toggle('on',on);$('lkTitle').textContent=on?'Conectado':'Sin vincular';
-  $('lkRepo').textContent=on?gh.repo:'';$('lkShow').hidden=!on;$('lkScan').hidden=on;$('lkHelp').hidden=on;$('ghNow').hidden=!on}
+  $('lkRepo').textContent=on?gh.repo:'';$('lkShow').hidden=!on;$('lkScan').hidden=on;$('lkPaste').hidden=on;$('lkHelp').hidden=on;$('ghNow').hidden=!on}
 function lkLoadQR(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='assets/qrcode.js';s.onload=ok;s.onerror=no;document.head.append(s)})}
 async function lkShow(){if(!gh.token||!gh.repo)return;lkOpenSheet('<h2>Vincular otro dispositivo</h2><p class="note">Preparando el código…</p>');
   let L;try{[L]=await Promise.all([lkMake(),lkLoadQR()])}catch(e){lkOpenSheet('<h2>Vincular otro dispositivo</h2><p class="note lk-err">No pude generar el código en este navegador.</p><div class="row"><button class="btn" data-lk="close">Cerrar</button></div>');return}
@@ -1083,12 +1083,19 @@ function lkPin(code,msg){lkOpenSheet(`<h2>Vincular este dispositivo</h2><p class
     catch(e){lkPin(code,e.message==='exp'?'Ese código ya caducó. Genera otro en tu otro dispositivo.':e.message==='pin'?'Código incorrecto. Revísalo e inténtalo de nuevo.':'Ese enlace no es válido.')}};
   draw();setTimeout(()=>inp.focus(),60)}
 function lkFromText(t){const m=/#link=([\w-]+)/.exec(t||'');return m?m[1]:null}
-async function lkScan(){if(!('BarcodeDetector' in window)||!navigator.mediaDevices){lkOpenSheet('<h2>Escanear código</h2><p class="note">Este navegador no puede escanear desde la app. Abre la cámara de tu teléfono y apunta al QR, o abre aquí el enlace que te mandaste.</p><div class="row"><button class="btn" data-lk="close">Entendido</button></div>');return}
+async function lkScan(){if(!('BarcodeDetector' in window)||!navigator.mediaDevices){lkOpenSheet('<h2>Escanear código</h2><p class="note">Este dispositivo no puede escanear. Usa <b>Pegar enlace</b>: en tu otro dispositivo toca Copiar enlace, mándatelo y pégalo aquí.</p><div class="row"><button class="btn" data-lk="close">Entendido</button></div>');return}
   lkOpenSheet('<h2>Escanear código</h2><p class="note" id="lkScanMsg">Apunta al QR de tu otro dispositivo.</p><div class="lk-qr cam"><video id="lkVid" playsinline muted></video></div><div class="row"><button class="btn" data-lk="close">Cancelar</button></div>');
   try{lkStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('lkVid');v.srcObject=lkStream;await v.play();
     const det=new BarcodeDetector({formats:['qr_code']});
     const loop=async()=>{if(!lkStream)return;try{const r=await det.detect(v);const code=r.map(x=>lkFromText(x.rawValue)).find(Boolean);if(code){lkStream.getTracks().forEach(t=>t.stop());lkStream=null;lkPin(code);return}}catch(e){}setTimeout(loop,250)};loop()}
   catch(e){if($('lkScanMsg')){$('lkScanMsg').classList.add('lk-err');$('lkScanMsg').textContent='No pude usar la cámara. Revisa el permiso o usa la cámara del teléfono.'}}}
+function lkPasteSheet(msg){lkOpenSheet(`<h2>Pegar enlace</h2><p class="note${msg?' lk-err':''}" id="lkPMsg">${msg||'Pega el enlace que copiaste en tu otro dispositivo. Después te pedirá el código de 4 dígitos.'}</p>
+    <input type="text" id="lkUrl" placeholder="https://sinon-marsh.github.io/original-sin-on/#link=…" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;margin-top:8px">
+    <div class="row"><button class="btn pri" id="lkUrlGo">Continuar</button><button class="btn" data-lk="close">Cancelar</button></div>`);
+  const go=()=>{const code=lkFromText($('lkUrl').value);if(code)lkPin(code);else lkPasteSheet('Ese no parece el enlace de vinculación. Debe terminar en #link=… Cópialo de nuevo en tu otro dispositivo.')};
+  $('lkUrlGo').onclick=go;$('lkUrl').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  $('lkUrl').addEventListener('paste',()=>setTimeout(()=>{if(lkFromText($('lkUrl').value))go()},50));setTimeout(()=>$('lkUrl').focus(),60)}
+$('lkPaste').onclick=()=>lkPasteSheet();
 $('lkShow').onclick=lkShow;$('lkScan').onclick=lkScan;
 {const code=lkFromText(location.hash);if(code){history.replaceState(null,'',location.pathname+location.search);goTab('datos');lkPin(code)}}
 lkRender();
@@ -1098,7 +1105,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v57 · 1 dic';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v58 · 2 dic';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
