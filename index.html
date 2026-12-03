@@ -1059,15 +1059,16 @@ $('lkSheet').addEventListener('click',e=>{if(e.target.id==='lkSheet'||e.target.c
 function lkRender(){const on=!!(gh.token&&gh.repo);$('lkDot').classList.toggle('on',on);$('lkTitle').textContent=on?'Conectado':'Sin vincular';
   $('lkRepo').textContent=on?gh.repo:'';$('lkShow').hidden=!on;$('lkScan').hidden=on;$('lkPaste').hidden=on;$('lkHelp').hidden=on;$('ghNow').hidden=!on}
 function lkLoadQR(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='assets/qrcode.js';s.onload=ok;s.onerror=no;document.head.append(s)})}
-async function lkShow(){if(!gh.token||!gh.repo)return;lkOpenSheet('<h2>Vincular otro dispositivo</h2><p class="note">Preparando el código…</p>');
-  let L;try{[L]=await Promise.all([lkMake(),lkLoadQR()])}catch(e){lkOpenSheet('<h2>Vincular otro dispositivo</h2><p class="note lk-err">No pude generar el código en este navegador.</p><div class="row"><button class="btn" data-lk="close">Cerrar</button></div>');return}
+async function lkShow(fresh){if(!gh.token||!gh.repo)return;lkOpenSheet('<h2>Vincular otro dispositivo</h2><p class="note">Preparando el código…</p>');
+  let L;try{let prev=null;try{prev=JSON.parse(localStorage.getItem('sinLk'))}catch(_){}
+    const reuse=fresh!==true&&prev&&prev.exp-Date.now()>30000;[L]=await Promise.all([reuse?prev:lkMake(),lkLoadQR()]);if(!reuse)try{localStorage.setItem('sinLk',JSON.stringify(L))}catch(_){}}catch(e){lkOpenSheet('<h2>Vincular otro dispositivo</h2><p class="note lk-err">No pude generar el código en este navegador.</p><div class="row"><button class="btn" data-lk="close">Cerrar</button></div>');return}
   const q=qrcode(0,'M');q.addData(L.url);q.make();
   lkOpenSheet(`<h2>Vincular otro dispositivo</h2><p class="note">Escanéalo con la cámara del teléfono o la laptop nueva.</p>
     <div class="lk-qr">${q.createSvgTag({cellSize:4,margin:1,scalable:true})}</div><p class="note">Luego escribe este código allá:</p>
     <div class="lk-code">${[...L.pin].map(d=>`<span>${d}</span>`).join('')}</div><p class="note" id="lkLeft" style="color:var(--faint)"></p>
     <div class="row"><button class="btn" id="lkCopy">Copiar enlace</button><button class="btn" data-lk="close">Cerrar</button></div>`);
   const tick=()=>{const s=Math.max(0,Math.round((L.exp-Date.now())/1000));if(!$('lkLeft'))return clearInterval(lkTimer);
-    if(!s){clearInterval(lkTimer);$('lkLeft').innerHTML='Caducó. <button class="btn" id="lkAgain">Generar otro</button>';$('lkAgain').onclick=lkShow;document.querySelector('.lk-qr').style.opacity=.15;return}
+    if(!s){clearInterval(lkTimer);$('lkLeft').innerHTML='Caducó. <button class="btn" id="lkAgain">Generar otro</button>';$('lkAgain').onclick=()=>lkShow(true);document.querySelector('.lk-qr').style.opacity=.15;return}
     $('lkLeft').textContent=`Caduca en ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · sin el código, el QR no sirve`};
   clearInterval(lkTimer);tick();lkTimer=setInterval(tick,1000);
   $('lkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(L.url);$('lkCopy').textContent='Enlace copiado'}catch(e){$('lkCopy').textContent='No se pudo copiar'}}}
@@ -1105,7 +1106,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v58 · 2 dic';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v59 · 2 dic';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
