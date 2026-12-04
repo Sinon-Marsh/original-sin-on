@@ -212,7 +212,7 @@ body:has(#drill.on) header .logo,body:has(#drill.on) header .vine,body:has(#dril
 body:has(#drill.on) h1{font-size:24px}
 
 .algPeek{display:block;margin-top:6px;padding:6px 0;min-height:32px;border:0;background:none;color:var(--mute);font:italic 500 17px 'Cormorant Garamond',serif;text-align:left;cursor:pointer;overflow-wrap:anywhere}
-.algPeek.on{color:var(--ink);font:500 15px Inter,sans-serif;font-style:normal}
+.algPeek.on{cursor:default;color:var(--ink);font:500 15px Inter,sans-serif;font-style:normal}
 .promo[hidden]{display:none}.promo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line);font-size:14px}
 .scrCard{margin-top:0;padding:12px 14px}.scrCard .scrRow{grid-template-columns:auto auto minmax(0,1fr);gap:12px}
 .curImg{height:76px;width:auto;display:block}#drill .curImg{height:clamp(96px,26vw,132px)}.curName{font:italic 500 21px/1.1 'Cormorant Garamond',serif;margin-bottom:4px;overflow-wrap:anywhere}
@@ -333,6 +333,8 @@ html body #toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important}
 html body #drill.on{height:calc(100dvh - 20px - 84px - env(safe-area-inset-bottom,0px))!important}
 html body:has(#drill.on){padding-bottom:0}
 html body nav::after{top:-6px;font-size:12px;padding:0 7px}
+#drill .scrRow{padding-right:46px}
+#algPeek{text-decoration:none!important;color:var(--ink)!important;font:500 15px/1.35 Inter,system-ui,sans-serif!important;font-style:normal!important;cursor:default}
 </style>
 </head>
 <body>
@@ -379,7 +381,7 @@ html body nav::after{top:-6px;font-size:12px;padding:0 7px}
 <section id="drill">
     <div class="card scrCard">
     
-    <div class="scrRow"><div class="grip" id="grip" hidden><img id="gripImg" alt=""></div><span class="curWrap"><img id="curImg" class="curImg" alt="" hidden><i id="angWarn" class="angWarn" hidden>tu algoritmo no resuelve este caso</i></span><div><div class="curName" id="curName"></div><div class="ganChip" id="ganChip" hidden>GAN</div><div class="scr" id="scr">—</div><div class="peekRow"><button class="algPeek" id="algPeek" type="button">Ver algoritmo</button><button class="allAlg" id="allAlg" type="button" hidden>Todos <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div></div>
+    <div class="scrRow"><div class="grip" id="grip" hidden><img id="gripImg" alt=""></div><span class="curWrap"><img id="curImg" class="curImg" alt="" hidden><i id="angWarn" class="angWarn" hidden>tu algoritmo no resuelve este caso</i></span><div><div class="curName" id="curName"></div><div class="ganChip" id="ganChip" hidden>GAN</div><div class="scr" id="scr">—</div><div class="peekRow"><div class="algPeek on" id="algPeek"></div><button class="allAlg" id="allAlg" type="button" hidden>Todos <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div></div>
   </div>
   <div class="card" id="recog" hidden>
     <div class="rWrap"><img id="rImg" class="rImg" alt="Caso a reconocer"></div>
@@ -427,7 +429,7 @@ html body nav::after{top:-6px;font-size:12px;padding:0 7px}
     <p class="note" id="poolInfo" style="margin:0 0 10px"></p>
   <div class="row setChips"></div>
   <div class="row" style="margin-top:8px"><label class="lbl" for="practice">Practicar</label><select id="practice" style="flex:1;width:auto"></select></div>
-  <div class="row" style="margin-top:8px"><label class="ck"><input type="checkbox" id="smart">Repaso inteligente</label><label class="ck"><input type="checkbox" id="skipDom">Excluir dominados</label><label class="ck"><input type="checkbox" id="alwaysAlg">Mostrar siempre el algoritmo</label></div>
+  <div class="row" style="margin-top:8px"><label class="ck"><input type="checkbox" id="smart">Repaso inteligente</label><label class="ck"><input type="checkbox" id="skipDom">Excluir dominados</label></div>
   <div class="row" style="margin-top:8px"><label class="ck"><input type="checkbox" id="diagChk">Modo diagnóstico: sin cronómetro, cada caso sale 1 vez y tú dices si te lo sabes</label></div>
   <div class="row" style="margin-top:10px;align-items:center;gap:10px"><span class="lbl" style="flex:1">Dibujo de la capa de abajo: si no coincide con tu cubo al voltearlo, gíralo hasta que coincida.</span><button class="btn" id="botRotBtn" type="button">Girar 90° ↻</button></div>
   </details>
@@ -719,7 +721,7 @@ function up(){if(justStopped){justStopped=false;return}clearTimeout(holdT);
 let inSrc='tap';
 function stop(){cancelAnimationFrame(raf);const ms=Math.round(performance.now()-t0);recordSolve(ms,inSrc)}
 function recordSolve(ms,src){if(!cur)return;state='idle';pad.className='';tEl.textContent=(ms/1000).toFixed(2);$('hint').textContent=gan?'GAN conectado · pon las manos para iniciar':'Mantén presionado y suelta para iniciar';
-  const u=ud(cur.id),rec={ms,ok:true,d:Date.now(),x2:curX2,pk:peeked||!!S.alwaysAlg,src};u.r.push(rec);if(u.r.length>60)u.r.shift();const prev={lv:u.lv,due:u.due};grade(u,'ok',rec.pk);if(DIAG&&!rec.pk){u.st='dominado';u.dg=today()}lastRec={c:cur,u,rec,prev};showPromo();
+  const u=ud(cur.id),rec={ms,ok:true,d:Date.now(),x2:curX2,pk:peeked,src};u.r.push(rec);if(u.r.length>60)u.r.shift();const prev={lv:u.lv,due:u.due};grade(u,'ok',rec.pk);if(DIAG&&!rec.pk){u.st='dominado';u.dg=today()}lastRec={c:cur,u,rec,prev};showPromo();
   const seen=curX2?pair(cur):cur;
   $('last').style.display='block';$('lastImg').src=img(seen);$('lastName').textContent=curX2?`${cur.n} con x2 (se ve como ${seen.n})`:cur.n;$('lastAlg').textContent=curX2?`x2 + ${myAlg(cur)}  ·  o directo: ${myAlg(seen)}`:myAlg(cur);$('lastTime').textContent=(ms/1000).toFixed(2);document.querySelectorAll('[data-fb]').forEach(x=>x.classList.toggle('on',x.dataset.fb==='ok'));
   lastId=cur.id;save();pick();showCase();renderStats()}
@@ -869,13 +871,13 @@ function renderStartPos(){const im=$('curImg'),w=$('angWarn');if(!cur){w.hidden=
   const alg=myAlg(cur),st=S.cur==='OBL'&&alg?SQ.start(cur,alg):null;
   if(st){im.src=SQ.svg(st);im.title='Así deben quedar las capas para empezar tu algoritmo';w.hidden=true}
   else{im.src=img(cur);im.title='';w.hidden=!(st===false)}}
-function renderPeek(){renderStartPos();const b=$('algPeek');$('allAlg').hidden=!cur;if(!cur){b.hidden=true;return}b.hidden=false;const show=peeked||S.alwaysAlg;b.classList.toggle('on',show);b.textContent=show?(myAlg(cur)||'Sin algoritmo elegido'):'Ver algoritmo'}
-$('algPeek').onclick=e=>{e.stopPropagation();peeked=!peeked||S.alwaysAlg;renderPeek()};
+function renderPeek(){renderStartPos();const b=$('algPeek');$('allAlg').hidden=!cur;if(!cur){b.hidden=true;return}b.hidden=false;b.classList.add('on');b.textContent=myAlg(cur)||'Sin algoritmo elegido'}
+$('algPeek').onclick=e=>e.stopPropagation();
 const drillDet=e=>{e.stopPropagation();if(!cur)return;peeked=true;renderPeek();openDet(cur.id)};
 $('allAlg').onclick=drillDet;$('curImg').addEventListener('click',drillDet);$('curName').addEventListener('click',drillDet);
 $('sheet').addEventListener('click',()=>setTimeout(()=>{if(cur)renderPeek()},60));
 $('diagChk').checked=DIAG;$('diagChk').onchange=e=>{DIAG=e.target.checked;try{localStorage.setItem('sinDiag',DIAG?'1':'0')}catch(_){}toast(DIAG?'Modo diagnóstico activado':'Modo diagnóstico apagado');diagLast=null;pick();showCase();syncDiag()};
-$('alwaysAlg').checked=!!S.alwaysAlg;$('alwaysAlg').onchange=e=>{S.alwaysAlg=e.target.checked;save();renderPeek()};
+
 $('promoBtn').onclick=()=>{if(!lastRec)return;lastRec.u.st='dominado';save();$('promo').hidden=true;renderLearn();renderStats();if(isToday()){pick();showCase()}toast('Marcado como dominado')};
 
 
@@ -1118,7 +1120,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v60 · 3 dic';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v61 · 3 dic';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
