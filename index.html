@@ -363,6 +363,18 @@ html body nav::after{top:-6px;font-size:12px;padding:0 7px}
 #pad:has(#last[style*="block"]) .hint{display:none}
 #pad:has(#promo:not([hidden])):has(#last[style*="block"]) #time{transform:translateY(-70%)!important}
 #pad #last .promo span{flex:1}
+
+#prSheet{position:fixed;inset:0;background:rgb(0 0 0/.6);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:44}
+#prSheet.on{display:flex}#prIn{background:var(--card);color:var(--ink);width:min(640px,100%);max-height:90vh;overflow:auto;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:14px max(4vw,16px) calc(env(safe-area-inset-bottom,0px) + 24px);animation:lastIn .22s ease-out}
+.prHead{display:flex;align-items:center;justify-content:space-between;gap:10px}.prHead h2{margin:0}
+.prSets{margin-top:10px}.prSec{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px}.prNs{width:auto!important}.prNs button{min-width:3.2em}
+.prGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prP{display:grid;grid-template-columns:22px 1fr;gap:2px 8px;text-align:left;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
+.prP svg{grid-row:1/3;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}.prP b{font-weight:600;font-size:14px;line-height:1.2}.prP small{color:var(--mute);font-size:12px;line-height:1.3}
+.prP:disabled{opacity:.45;cursor:default}.prP:not(:disabled):active{background:var(--line)}
+.prList{display:grid;gap:6px}.prF{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
+.prF.sub{margin-left:18px}.prF b{display:block;font-weight:600;font-size:14px}.prF small{color:var(--mute);font-size:12px}.prF svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--mute);stroke-width:1.8}
+.pracBar .sessTop{font-size:13.5px}
 #algPeek.cold{color:var(--faint)!important;font:italic 13px/1.3 Inter,system-ui,sans-serif!important}
 
 #algPeek{text-decoration:none!important;color:var(--ink)!important;font:500 15px/1.35 Inter,system-ui,sans-serif!important;font-style:normal!important;cursor:default}
@@ -411,6 +423,7 @@ html body nav::after{top:-6px;font-size:12px;padding:0 7px}
 
 <section id="drill">
     <div class="sessBar" id="sessBar" hidden><div class="sessTop"><span id="sessTxt"></span><button class="btn" id="sessExit">Salir</button></div><div class="sessTrack"><i id="sessFill"></i></div></div>
+    <div class="sessBar pracBar" id="pracBar" hidden><div class="sessTop"><span id="pracTxt"></span><button class="btn" id="pracBtn">Cambiar</button></div></div>
     <div class="card scrCard">
     
     <div class="scrRow"><div class="grip" id="grip" hidden><img id="gripImg" alt=""></div><span class="curWrap"><img id="curImg" class="curImg" alt="" hidden><i id="angWarn" class="angWarn" hidden>tu algoritmo no resuelve este caso</i></span><div><div class="curName" id="curName"></div><div class="ganChip" id="ganChip" hidden>GAN</div><div class="scr" id="scr">—</div><div class="peekRow"><div class="algPeek on" id="algPeek"></div><button class="allAlg" id="allAlg" type="button" hidden>Todos <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div></div>
@@ -484,6 +497,11 @@ html body nav::after{top:-6px;font-size:12px;padding:0 7px}
     <div id="sessRows" style="margin-top:12px"></div>
     <div class="row" style="margin-top:12px"><button class="btn pri" id="sessGo">Empezar sesión</button><button class="btn" id="sessStop" hidden>Terminar sesión</button></div>
     <div id="todayCard" hidden><div id="todayList"></div></div>
+  </div>
+  <div class="card" id="freeCard">
+    <h2>Práctica libre</h2>
+    <p class="note">Para cuando quieras algo específico: tus casos más fallados, los más lentos, una carpeta o los que elijas.</p>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="freeGo">¿Qué quieres practicar?</button></div>
   </div>
   <div class="card" id="queueCard">
     <h2>Fila de aprendizaje</h2>
@@ -564,6 +582,7 @@ html body nav::after{top:-6px;font-size:12px;padding:0 7px}
 </main>
 
 <div id="lkSheet" role="dialog" aria-modal="true"><div id="lkIn"></div></div>
+<div id="prSheet" role="dialog" aria-modal="true" aria-label="Qué quieres practicar"><div id="prIn"></div></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="dName"><div id="sheetIn"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -639,17 +658,17 @@ function buildItems(plan){const items=[];for(const k of SETS){const P=plan[k];if
     shuffle([...P.prob,...P.prob]).forEach(id=>items.push({k,id,t:'prob'}))}
   return items}
 function sessItem(){const s=S.sess;return s&&s.date===localDate()&&s.i<s.items.length?s.items[s.i]:null}
-function inSess(){return !!sessItem()&&!DIAG&&S.dmode!=='rec'}
+function inSess(){return !!sessItem()&&!DIAG&&S.dmode!=='rec'&&S.sessHold!==localDate()}
 function startSession(mins){const {plan}=planSession(mins),items=buildItems(plan);if(!items.length){toast('Hoy no hay nada pendiente. Agrega casos a la fila o practica libre.');return}
   S.sess={date:localDate(),mins,items,i:0,start:Date.now()};save();goTab('drill');window.scrollTo(0,0);const k=items[0].k;if(k!==S.cur)switchSet(k);else{pick();showCase()}}
 function endSession(){if(S.sess){S.sess.i=S.sess.items.length;S.sess.ended=true}save();renderSess();pick();showCase()}
-function sessAdvance(){const s=S.sess;s.i++;save();const it=sessItem();if(!it){toast('Sesión terminada ✓ Buen trabajo');renderSess();return false}if(it&&it.k!==S.cur){switchSet(it.k);return true}return false}
+function sessAdvance(){const s=S.sess;s.i++;save();const it=sessItem();if(!it){if(s.kind==='quick'){if(!quickDone())toast('Práctica terminada ✓');const m=sessItem();if(m&&m.k!==S.cur){switchSet(m.k);return true}return false}toast('Sesión terminada ✓ Buen trabajo');renderSess();return false}if(it&&it.k!==S.cur){switchSet(it.k);return true}return false}
 function sessRequeue(id){const s=S.sess;if(!s)return;const it=s.items[s.i-1];if(!it||it.rq)return;it.rq=1;s.items.splice(Math.min(s.items.length,s.i+3),0,{k:it.k,id,t:'prob'});save()}
 function sessIntro(k,id){const u=ud(id);if(u.lv==null){u.lv=0;u.due=today();u.st='aprendiendo'}const q=qOf(k),i=q.indexOf(id);if(i>-1)q.splice(i,1)}
-function renderSessBar(){const it=sessItem(),bar=$('sessBar');if(!bar)return;bar.hidden=!it||DIAG||S.dmode==='rec';if(bar.hidden)return;const s=S.sess;
-  $('sessTxt').innerHTML=`<b>Sesión ${s.i+1} de ${s.items.length}</b> · ${{rev:'Repaso en frío',new:'Nuevo · '+(it.n||1)+' de 3',prob:'Caso problema'}[it.t]} · ${it.k}`;$('sessFill').style.width=(100*s.i/s.items.length)+'%'}
+function renderSessBar(){const it=sessItem(),bar=$('sessBar');if(!bar)return;bar.hidden=!inSess();if(bar.hidden)return;const s=S.sess;
+  $('sessTxt').innerHTML=s.kind==='quick'?`<b>${esc(s.label)} · ${s.i+1} de ${s.items.length}</b> · ${it.k}`:`<b>Sesión ${s.i+1} de ${s.items.length}</b> · ${{rev:'Repaso en frío',new:'Nuevo · '+(it.n||1)+' de 3',prob:'Caso problema'}[it.t]} · ${it.k}`;$('sessFill').style.width=(100*s.i/s.items.length)+'%'}
 function renderSess(){if(!$('sessCard'))return;const mins=S.sessMins||30;document.querySelectorAll('[data-mins]').forEach(b=>b.classList.toggle('on',+b.dataset.mins===mins));
-  const {plan,info,used}=planSession(mins),s=S.sess,live=s&&s.date===localDate()&&s.i<s.items.length,done=s&&s.date===localDate()&&s.i>=s.items.length&&s.items.length;
+  const {plan,info,used}=planSession(mins),s=S.sess&&S.sess.kind==='quick'?S.sessMain:S.sess,live=s&&s.date===localDate()&&s.i<s.items.length,done=s&&s.date===localDate()&&s.i>=s.items.length&&s.items.length;
   $('sessRows').innerHTML=info.map(x=>{const P=plan[x.k];const nwTxt=x.nw.n?`${P.nw.length} ${P.nw.length===1?'nuevo':'nuevos'}`:`sin nuevos (${x.nw.why})`;const r=retention(x.k);
     if(!x.rev.length&&!queueLeft(x.k).length&&!P.prob.length)return `<div class="sRow"><b>${x.k}</b><span>Nada pendiente</span></div>`;
     return `<div class="sRow"><b>${x.k}</b><span>${P.rev.length}${P.rev.length<x.rev.length?` de ${x.rev.length}`:''} repasos · ${nwTxt}${P.prob.length?` · ${P.prob.length} problema`:''}</span><small>${r==null?'retención: aún sin datos':'retención 7 días: '+Math.round(r*100)+'%'}</small></div>`}).join('');
@@ -665,8 +684,10 @@ function renderQueue(){if(!$('queueRows'))return;$('queueRows').innerHTML=SETS.m
 function qAddSelected(k){if(!D[k]){toast('Abre ese set en el Selector primero');return}const q=qOf(k);let n=0;for(const c of D[k]){const u=peek(c.id);if(u.sel&&u.lv==null&&u.st!=='dominado'&&!q.includes(c.id)){q.push(c.id);n++}}save();renderQueue();renderSess();toast(n?`${n} casos agregados a la fila de ${k}`:'No hay casos elegidos nuevos para agregar')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.mins){S.sessMins=+b.dataset.mins;save();renderSess();return}
-  if(b.id==='sessGo'){const s=S.sess;if(s&&s.date===localDate()&&s.i<s.items.length){goTab('drill');const it=sessItem();if(it.k!==S.cur)switchSet(it.k);else{pick();showCase()}}else startSession(S.sessMins||30);return}
+  if(b.id==='sessGo'){S.sessHold=null;if(S.sess&&S.sess.kind==='quick'){S.sess.i=S.sess.items.length;quickDone()}const s=S.sess;if(s&&s.date===localDate()&&s.i<s.items.length){goTab('drill');const it=sessItem();if(it.k!==S.cur)switchSet(it.k);else{pick();showCase()}}else startSession(S.sessMins||30);return}
+  if(b.id==='sessExit'&&S.sess&&S.sess.kind==='quick'){S.sess.i=S.sess.items.length;if(!quickDone())toast('Práctica terminada');save();const m=sessItem();if(m&&m.k!==S.cur)switchSet(m.k);else{pick();showCase()}return}
   if(b.id==='sessStop'||b.id==='sessExit'){endSession();toast('Sesión terminada');return}
+  if(b.id==='freeGo'||b.id==='pracBtn'){openPractice();return}
   if(b.dataset.qp){const k=b.dataset.qp;S.pace=Object.assign({},PACE_DEF,S.pace||{});S.pace[k]=Math.max(0,Math.min(15,S.pace[k]+(+b.dataset.d)));save();renderQueue();renderSess();return}
   if(b.dataset.qadd){qAddSelected(b.dataset.qadd);return}
   if(b.dataset.qclr){const k=b.dataset.qclr;if(confirmTwice(b))return;S.q[k]=[];save();renderQueue();renderSess();return}});
@@ -680,6 +701,54 @@ function migrateV62(){if(S.mig62)return false;const t=today(),Fd=id=>(S.folders|
   if([...del].some(id=>Fd(id))){S.folders=S.folders.filter(f=>!del.has(f.id));S.fdel=[...new Set([...(S.fdel||[]),...del])];for(const k of SETS)if(del.has((S.af||{})[k]))delete S.af[k]}
   const L=learnCfg();L.started=false;S.pace=Object.assign({},PACE_DEF,S.pace||{});S.mig62=true;save();return true}
 function confirmTwice(b){if(b.dataset.armed)return false;b.dataset.armed='1';const t=b.textContent;b.textContent='Toca otra vez para vaciar';setTimeout(()=>{delete b.dataset.armed;b.textContent=t},2500);return true}
+
+/* ---- práctica libre: «¿Qué quieres practicar?» ---- */
+const PRESETS=[
+ {id:'fail',t:'Mis más fallados',d:'Fallos en los últimos 30 días',ic:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'},
+ {id:'slow',t:'Mis más lentos',d:'Mediana de tus tiempos',ic:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 3h4"/>'},
+ {id:'week',t:'Lo nuevo de esta semana',d:'Casos que empezaste en 7 días',ic:'<path d="M12 5v14M5 12h14"/>'},
+ {id:'dl',t:'Casos con «no me gusta»',d:'Para buscarles otra solución',ic:'<path d="M7 14V4M7 14l3.5 6c1.2 0 2-.9 2-2v-3h5c1 0 1.8-.9 1.6-1.9l-1.2-6A2 2 0 0 0 15.9 5H7"/>'},
+ {id:'dom',t:'Repaso de dominados',d:'Para no oxidarte',ic:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'},
+ {id:'all',t:'Aleatorio de todo',d:'Todo lo que ya practicaste',ic:'<path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 4l2 3-2 3M18 14l2 3-2 3"/>'}];
+function presetIds(k,p){const t=today(),U=S.u[k]||{},E=Object.entries(U),ok=id=>!D[k]||byIdK(k,id),recs=u=>(u.r||[]).filter(r=>r.m!=='r');
+  const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};let L=[];
+  if(p==='fail')L=E.map(([id,u])=>{const rs=recs(u).filter(r=>t-dayOf(r.d)<30),b=rs.filter(r=>r.ok===false||(r.f&&r.f!=='ok')).length;return [id,b,rs.length]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||b[1]/b[2]-a[1]/a[2]).map(x=>x[0]);
+  if(p==='slow')L=E.map(([id,u])=>{const ms=recs(u).filter(r=>r.ok!==false&&(!r.f||r.f==='ok')&&r.ms).map(r=>r.ms);return [id,ms.length>=3?med(ms):0]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  if(p==='week')L=E.filter(([id,u])=>{const rs=recs(u);return rs.length&&t-dayOf(rs[0].d)<7&&u.st!=='dominado'}).map(x=>x[0]);
+  if(p==='dl')L=E.filter(([id,u])=>u.dl).map(x=>x[0]);
+  if(p==='dom')L=E.filter(([id,u])=>u.st==='dominado').map(x=>x[0]);
+  if(p==='all')L=E.filter(([id,u])=>recs(u).length||u.lv!=null).map(x=>x[0]);
+  return L.filter(ok).map(Number)}
+function startQuick(k,p,n){let ids=presetIds(k,p);if(!ids.length){toast('No hay casos para eso todavía');return}ids=(p==='fail'||p==='slow')?shuffle(ids.slice(0,n||ids.length)):shuffle(ids).slice(0,n||ids.length);
+  const main=S.sess&&S.sess.kind!=='quick'&&S.sess.date===localDate()&&S.sess.i<S.sess.items.length?S.sess:null;if(main)S.sessMain=main;
+  const P=PRESETS.find(x=>x.id===p);S.sess={kind:'quick',label:P.t,date:localDate(),items:ids.map(id=>({k,id,t:'free'})),i:0,start:Date.now()};S.sessHold=null;save();prClose();goTab('drill');window.scrollTo(0,0);if(k!==S.cur)switchSet(k);else{pick();showCase()}}
+function quickDone(){if(S.sessMain&&S.sessMain.date===localDate()){S.sess=S.sessMain;delete S.sessMain;save();toast('Práctica terminada ✓ Tu sesión de hoy sigue donde la dejaste');return true}delete S.sessMain;return false}
+function prClose(){$('prSheet').classList.remove('on')}
+function lastPracticed(k,ids){let m=0;for(const id of ids){for(const r of (uOf(k,id).r||[]))if(r.d>m)m=r.d}return m}
+function agoTxt(ms){if(!ms)return 'sin practicar';const d=today()-dayOf(ms);return d<=0?'hoy':d===1?'ayer':`hace ${d} días`}
+function openPractice(k){k=k||S.cur;S.prK=k;S.prN=S.prN||20;const fs=S.folders.filter(f=>f.set===k),top=fs.filter(f=>!fPar(f));
+  const cnt=f=>D[k]?fMembers(f).length:(f.ids||[]).length,ids=f=>D[k]?fMembers(f).map(c=>c.id):(f.ids||[]);
+  const frow=(f,sub)=>`<button class="prF${sub?' sub':''}" data-prf="${esc(f.id)}"><span><b>${esc(f.name)}</b><small>${cnt(f)} casos · ${agoTxt(lastPracticed(k,ids(f)))}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+  const tree=top.map(f=>frow(f,false)+fKids(f).map(c=>frow(c,true)).join('')).join('');
+  const sel=Object.values(S.u[k]||{}).filter(u=>u.sel).length;
+  $('prIn').innerHTML=`<div class="prHead"><h2>¿Qué quieres practicar?</h2><button class="ib" data-prx aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
+    <div class="seg prSets">${SETS.map(s=>`<button data-prk="${s}" class="${s===k?'on':''}">${s}</button>`).join('')}</div>
+    <div class="prSec"><span class="lbl">Rápido</span><div class="seg prNs">${[10,20,0].map(n=>`<button data-prn="${n}" class="${(S.prN||20)===n||(!S.prN&&n===0)?'on':''}">${n||'Todos'}</button>`).join('')}</div></div>
+    <div class="prGrid">${PRESETS.map(p=>{const n=presetIds(k,p.id).length;return `<button class="prP" data-prp="${p.id}"${n?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true">${p.ic}</svg><b>${p.t}</b><small>${n?n+' casos':'Ninguno'} · ${p.d}</small></button>`}).join('')}</div>
+    <div class="prSec"><span class="lbl">Mis carpetas</span></div><div class="prList">${tree||'<p class="note">Aún no tienes carpetas en este set.</p>'}</div>
+    <div class="prSec"><span class="lbl">A mano</span></div>
+    <div class="prList"><button class="prF" data-prsel><span><b>Mi selección</b><small>${sel} casos elegidos en el Selector</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button class="prF" data-prgo><span><b>Elegir casos en el Selector</b><small>Toca los casos que quieras y vuelve al Drill</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
+  $('prSheet').classList.add('on')}
+function holdSession(){if(S.sess&&S.sess.kind==='quick'){quickDone()}S.sessHold=localDate();save()}
+$('prSheet').addEventListener('click',async e=>{if(e.target.id==='prSheet'||e.target.closest('[data-prx]')){prClose();return}const b=e.target.closest('button');if(!b)return;const k=S.prK||S.cur;
+  if(b.dataset.prk){openPractice(b.dataset.prk);return}
+  if(b.dataset.prn!==undefined){S.prN=+b.dataset.prn;save();openPractice(k);return}
+  if(b.dataset.prp){startQuick(k,b.dataset.prp,S.prN||0);return}
+  if(b.dataset.prf){holdSession();prClose();await practiceF(b.dataset.prf);toast('Practicando la carpeta');return}
+  if(b.dataset.prsel!==undefined){holdSession();prClose();if(k!==S.cur)await switchSet(k);S.af[k]=null;editF=null;save();renderPractice();renderSelector();pick();showCase();goTab('drill');toast('Practicando tu selección');return}
+  if(b.dataset.prgo!==undefined){holdSession();prClose();if(k!==S.cur)await switchSet(k);S.af[k]=null;save();goTab('selector');return}});
+function renderPracBar(){const bar=$('pracBar');if(!bar)return;const show=!inSess()&&!DIAG;bar.hidden=!show;if(!show)return;const F=activeF();
+  $('pracTxt').innerHTML=`<b>Práctica libre</b> · ${S.cur} · ${F?esc(F.name.replace(S.cur+' · ','')):'Mi selección'}`}
 
 /* ---- stats ---- */
 const srcOk=x=>!S.srcF||S.srcF==='all'||(S.srcF==='gan'?x.src==='gan':x.src!=='gan');
@@ -824,7 +893,7 @@ function pick(){if(inSess()){const it=sessItem();cur=it.k===S.cur?byId(it.id):nu
     let r=Math.random()*w.reduce((a,b)=>a+b,0);cur=cand[cand.length-1];for(let i=0;i<cand.length;i++){r-=w[i];if(r<=0){cur=cand[i];break}}}
   const pp=S.cur==='OBL'?pair(cur):null;curX2=!!pp&&pp.id!==cur.id&&false;
   curScr=scramble(curX2?pp:cur)}
-function showCase(){setTimeout(renderSessBar);const p=pool();setTimeout(renderRecog);setTimeout(syncDiag);peeked=false;setTimeout(renderPeek);$('curImg').hidden=!cur;if(cur){$('curImg').src=img(cur)}$('curName').textContent=cur?cur.n:(isToday()?'Plan de hoy completo. Mañana hay más.':(DIAG?'Diagnóstico terminado ✓ — apaga el modo en ⚙':'Sin casos: elige casos en el Selector'));{const g=cur?(peek(own(cur).id).gr||''):'';$('grip').hidden=!cur;if(cur){$('grip').className='grip '+(g||'none');$('gripImg').src='assets/grip-'+(g||'none')+'.png';$('gripImg').alt=g==='u'?'Agarre u':g==='d'?'Agarre d':'Agarre sin marcar'}}$('scr').textContent=cur?curScr:'—';const F=activeF();$('poolInfo').textContent=cur?`${p.length} caso${p.length>1?'s':''} en rotación${F?` · carpeta «${F.name}»`:''}`:(F?`La carpeta «${F.name}» no tiene casos disponibles`:'Selecciona casos en la pestaña Selector')}
+function showCase(){setTimeout(renderSessBar);setTimeout(renderPracBar);const p=pool();setTimeout(renderRecog);setTimeout(syncDiag);peeked=false;setTimeout(renderPeek);$('curImg').hidden=!cur;if(cur){$('curImg').src=img(cur)}$('curName').textContent=cur?cur.n:(isToday()?'Plan de hoy completo. Mañana hay más.':(DIAG?'Diagnóstico terminado ✓ — apaga el modo en ⚙':'Sin casos: elige casos en el Selector'));{const g=cur?(peek(own(cur).id).gr||''):'';$('grip').hidden=!cur;if(cur){$('grip').className='grip '+(g||'none');$('gripImg').src='assets/grip-'+(g||'none')+'.png';$('gripImg').alt=g==='u'?'Agarre u':g==='d'?'Agarre d':'Agarre sin marcar'}}$('scr').textContent=cur?curScr:'—';const F=activeF();$('poolInfo').textContent=cur?`${p.length} caso${p.length>1?'s':''} en rotación${F?` · carpeta «${F.name}»`:''}`:(F?`La carpeta «${F.name}» no tiene casos disponibles`:'Selecciona casos en la pestaña Selector')}
 const pad=$('pad'),tEl=$('time');let state='idle',t0=0,raf=0,holdT=0,justStopped=false,lastRec=null;
 function tick(){tEl.textContent=((performance.now()-t0)/1000).toFixed(2);raf=requestAnimationFrame(tick)}
 function down(){if(state==='run'){stop();justStopped=true;return}if(!cur){toast('No hay casos seleccionados');return}
@@ -1234,7 +1303,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v62 · 8 dic';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v63 · 8 dic';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
