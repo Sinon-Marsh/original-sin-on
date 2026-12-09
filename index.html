@@ -1224,7 +1224,7 @@ function strip(u){return {sel:!!u.sel,st:u.st||'pendiente',ai:u.ai??null,ca:u.ca
 function metaOf(){return JSON.stringify({cur:S.cur,smart:!!S.smart,skipDom:!!S.skipDom,x2:S.x2||'off',showNeg:S.showNeg!==false,pairSel:!!S.pairSel,folders:S.folders,af:S.af,learn:S.learn||null,alwaysAlg:!!S.alwaysAlg,dmode:S.dmode||'timer',tdone:S.tdone||null,srcF:S.srcF||'all',fdel:S.fdel||[],mig62:!!S.mig62,q:S.q||null,pace:S.pace||null,share:S.share||null})}
 function ckey(k,id){return k+'_'+id}
 function stampLocal(){const now=Date.now();for(const f of S.folders||[]){const {t,...rest}=f,b=JSON.stringify(rest),key='F:'+f.id;if(localCache[key]!==b){if(localCache[key]!==undefined||!f.t)f.t=now;localCache[key]=b}}for(const k of SETS)for(const [id,u] of Object.entries(S.u[k]||{})){const b=JSON.stringify(strip(u)),key=ckey(k,id);if(localCache[key]!==b){if(localCache[key]!==undefined||!u.t)u.t=now;localCache[key]=b}}
-  const m=metaOf();if(metaL!==m){if(metaL!==null||!S.mt)S.mt=now;metaL=m}}
+  const m=metaOf();if(metaL!==m){if(metaL!==null)S.mt=now;metaL=m}}
 stampLocal();
 function syncMsg(t){$('syncState').textContent=t;$('coachNote').textContent=t}
 function schedulePush(){if(!gh.token||!gh.repo)return;clearTimeout(pushT);pushT=setTimeout(()=>sync(),20000)}
@@ -1354,7 +1354,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v64 · 8 dic';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v65 · 8 dic';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
