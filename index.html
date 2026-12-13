@@ -392,6 +392,8 @@ html body nav::after{top:-6px;font-size:12px;padding:0 7px}
 #algPeek.cold{color:var(--faint)!important;font:italic 13px/1.3 Inter,system-ui,sans-serif!important}
 
 #algPeek{text-decoration:none!important;color:var(--ink)!important;font:500 15px/1.35 Inter,system-ui,sans-serif!important;font-style:normal!important;cursor:default}
+#algPeek.mini{flex:0 0 auto!important;display:inline-flex;align-items:center;gap:6px;min-height:0;margin-top:8px;padding:5px 11px!important;border:1px solid var(--hair)!important;border-radius:999px!important;color:var(--mute)!important;font:500 12px/1 Inter,system-ui,sans-serif!important;letter-spacing:.04em;cursor:pointer}
+#algPeek.mini::before{content:'';width:13px;height:13px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
 </head>
 <body>
@@ -623,7 +625,7 @@ if(!S||!S.u)S={cur:'OBL',smart:true,skipDom:false,u:{}};
 S.folders=S.folders||[];S.af=S.af||{};
 SETS.forEach(k=>S.u[k]=S.u[k]||{});
 let db=null,pushT=0,pushing=false,pushAgain=false;const syncCache={},localCache={};let meta0=null,metaL=null;
-let peeked=false;let gh={};try{gh=JSON.parse(localStorage.getItem('sq1trainer.gh'))||{}}catch(e){}
+let peeked=false;let solOpen=false;let gh={};try{gh=JSON.parse(localStorage.getItem('sq1trainer.gh'))||{}}catch(e){}
 const save=()=>{stampLocal();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};schedulePush()};
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)};
 const D={}, IMG={};
@@ -944,7 +946,7 @@ function pick(){if(inSess()){const it=sessItem();cur=it.k===S.cur?byId(it.id):nu
     let r=Math.random()*w.reduce((a,b)=>a+b,0);cur=cand[cand.length-1];for(let i=0;i<cand.length;i++){r-=w[i];if(r<=0){cur=cand[i];break}}}
   const pp=S.cur==='OBL'?pair(cur):null;curX2=!!pp&&pp.id!==cur.id&&false;
   curScr=scramble(curX2?pp:cur)}
-function showCase(){setTimeout(renderSessBar);setTimeout(syncLearn,0);setTimeout(renderPracBar);const p=pool();setTimeout(renderRecog);setTimeout(syncDiag);peeked=false;setTimeout(renderPeek);$('curImg').hidden=!cur;if(cur){$('curImg').src=img(cur)}$('curName').textContent=cur?cur.n:(isToday()?'Plan de hoy completo. Mañana hay más.':(DIAG?'Diagnóstico terminado ✓ — apaga el modo en ⚙':'Sin casos: elige casos en el Selector'));{const g=cur?(peek(own(cur).id).gr||''):'';$('grip').hidden=!cur;if(cur){$('grip').className='grip '+(g||'none');$('gripImg').src='assets/grip-'+(g||'none')+'.png';$('gripImg').alt=g==='u'?'Agarre u':g==='d'?'Agarre d':'Agarre sin marcar'}}$('scr').textContent=cur?curScr:'—';const F=activeF();$('poolInfo').textContent=cur?`${p.length} caso${p.length>1?'s':''} en rotación${F?` · carpeta «${F.name}»`:''}`:(F?`La carpeta «${F.name}» no tiene casos disponibles`:'Selecciona casos en la pestaña Selector')}
+function showCase(){setTimeout(renderSessBar);setTimeout(syncLearn,0);setTimeout(renderPracBar);const p=pool();setTimeout(renderRecog);setTimeout(syncDiag);peeked=false;solOpen=false;setTimeout(renderPeek);$('curImg').hidden=!cur;if(cur){$('curImg').src=img(cur)}$('curName').textContent=cur?cur.n:(isToday()?'Plan de hoy completo. Mañana hay más.':(DIAG?'Diagnóstico terminado ✓ — apaga el modo en ⚙':'Sin casos: elige casos en el Selector'));{const g=cur?(peek(own(cur).id).gr||''):'';$('grip').hidden=!cur;if(cur){$('grip').className='grip '+(g||'none');$('gripImg').src='assets/grip-'+(g||'none')+'.png';$('gripImg').alt=g==='u'?'Agarre u':g==='d'?'Agarre d':'Agarre sin marcar'}}$('scr').textContent=cur?curScr:'—';const F=activeF();$('poolInfo').textContent=cur?`${p.length} caso${p.length>1?'s':''} en rotación${F?` · carpeta «${F.name}»`:''}`:(F?`La carpeta «${F.name}» no tiene casos disponibles`:'Selecciona casos en la pestaña Selector')}
 const pad=$('pad'),tEl=$('time');let state='idle',t0=0,raf=0,holdT=0,justStopped=false,lastRec=null;
 function tick(){tEl.textContent=((performance.now()-t0)/1000).toFixed(2);raf=requestAnimationFrame(tick)}
 function down(){if(state==='run'){stop();justStopped=true;return}if(!cur){toast('No hay casos seleccionados');return}
@@ -1105,8 +1107,8 @@ function renderStartPos(){const im=$('curImg'),w=$('angWarn');if(!cur){w.hidden=
   const alg=myAlg(cur),st=S.cur==='OBL'&&alg?SQ.start(cur,alg):null;
   if(st){im.src=SQ.svg(st);im.title='Así deben quedar las capas para empezar tu algoritmo';w.hidden=true}
   else{im.src=img(cur);im.title='';w.hidden=!(st===false)}}
-function renderPeek(){renderStartPos();const b=$('algPeek');$('allAlg').hidden=!cur;if(!cur){b.hidden=true;return}b.hidden=false;const it=inSess()?sessItem():null;if(it&&it.t==='learn'){b.hidden=true;return}const cold=!!it&&(it.t==='rev'||it.t==='new')&&!peeked;b.classList.toggle('on',!cold);b.classList.toggle('cold',cold);b.textContent=cold?'En frío · toca para ver el algoritmo':(myAlg(cur)||'Sin algoritmo elegido')}
-$('algPeek').onclick=e=>{e.stopPropagation();if($('algPeek').classList.contains('cold')){peeked=true;renderPeek()}};
+function renderPeek(){renderStartPos();const b=$('algPeek');$('allAlg').hidden=!cur;if(!cur){b.hidden=true;return}b.hidden=false;const it=inSess()?sessItem():null;if(it&&it.t==='learn'){b.hidden=true;return}const cold=!!it&&(it.t==='rev'||it.t==='new')&&!peeked;const mini=S.cur==='PBL'&&!solOpen;b.classList.toggle('mini',mini);b.classList.toggle('on',!cold&&!mini);b.classList.toggle('cold',cold&&!mini);b.textContent=mini?'Solución':cold?'En frío · toca para ver el algoritmo':(myAlg(cur)||'Sin algoritmo elegido')}
+$('algPeek').onclick=e=>{e.stopPropagation();const b=$('algPeek');if(S.cur==='PBL'){if(b.classList.contains('mini')){const it=inSess()?sessItem():null;if(it&&(it.t==='rev'||it.t==='new'))peeked=true;solOpen=true}else solOpen=false;renderPeek();return}if(b.classList.contains('cold')){peeked=true;renderPeek()}};
 const drillDet=e=>{e.stopPropagation();if(!cur)return;peeked=true;renderPeek();openDet(cur.id)};
 $('allAlg').onclick=drillDet;$('curImg').addEventListener('click',drillDet);$('curName').addEventListener('click',drillDet);
 $('sheet').addEventListener('click',()=>setTimeout(()=>{if(cur)renderPeek()},60));
@@ -1354,7 +1356,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v65 · 8 dic';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v66 · 13 dic';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
