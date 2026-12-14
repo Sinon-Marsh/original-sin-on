@@ -104,7 +104,7 @@ section{display:none}section.on{display:block}
 .curWrap{position:relative;display:inline-flex;flex-direction:column;align-items:center}
 .angWarn{font:600 9.5px/1.15 Inter,sans-serif;font-style:normal;color:#c0453a;text-align:center;max-width:76px;margin-top:2px}
 .dScr{margin-top:14px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.dScrRow{display:flex;align-items:center;gap:12px;margin-top:4px}.dScrRow b{flex:1;font:400 19px/1.35 Inter,sans-serif;letter-spacing:.01em}.dScrRow .btn{flex:none;min-height:36px;padding:4px 14px}
-.p2Row{padding:9px 2px;border-bottom:1px solid var(--line);display:grid;gap:3px}.p2Row b{display:block;font:400 16px/1.3 Inter,sans-serif}.p2Row .lbl{display:block;font-size:11.5px}.p2Row.rec{background:rgba(127,127,127,.08);border-radius:10px;padding:9px 8px}.recB{font:600 10.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;font-style:normal;color:var(--ink)}.p2n{font:italic 500 15px 'Cormorant Garamond',serif;color:var(--mute)}.p2n i{font-style:normal;color:var(--ink);font-size:12px}
+.p2Row>span{display:grid;gap:2px}.p2Row{padding:9px 2px;border-bottom:1px solid var(--line);display:grid;gap:3px}.p2Row b{display:block;font:400 16px/1.3 Inter,sans-serif}.p2Row .lbl{display:block;font-size:11.5px}.p2Row.rec{background:rgba(127,127,127,.08);border-radius:10px;padding:9px 8px}.recB{font:600 10.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;font-style:normal;color:var(--ink)}.p2n{font:italic 500 15px 'Cormorant Garamond',serif;color:var(--mute)}.p2n i{font-style:normal;color:var(--ink);font-size:12px}
 #diagBox{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:10px 6px}#diagBox[hidden]{display:none!important}.diagQ{text-align:center;font:italic 500 26px 'Cormorant Garamond',serif;margin:0}.diagBtns{display:grid;gap:10px}.diagBtns .btn{min-height:64px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:12px}.diagBtns b{font-size:22px;font-weight:400}#diagUndo{align-self:center;min-height:36px;font-size:13px}
 .fGrp{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:16px 0 2px}
 .fRow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;text-align:left}
@@ -636,7 +636,7 @@ const svgOf=c=>c.v.replace(/#777/g,'#5b5751').replace(/#fafafa/g,'#ece6da').repl
 const img=c=>{const k=(c._k||S.cur)+c.id+(isNeg()?'n':'');return IMG[k]||(IMG[k]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgOf(c)))};
 const pair=c=>c&&c.x!=null?byId(c.x):null;
 const own=c=>c;
-const myAlg=c0=>{const c=own(c0),u=peek(c.id);if(typeof u.ai==='string'&&u.ai[0]==='k'){const o=(c.k||[])[+u.ai.slice(1)];if(o)return o.a}if(u.ai==null){return ((c.k||[])[0]||{}).a||c.a[(c.tk||[])[0]??0]||''}return u.ai===-1&&u.ca?u.ca:(c.a[u.ai]||((c.k||[])[0]||{}).a||c.a[0]||'')};
+const myAlg=c0=>{const c=own(c0),u=peek(c.id);if(typeof u.ai==='string'&&u.ai[0]==='p'&&u.pa)return u.pa;if(typeof u.ai==='string'&&u.ai[0]==='k'){const o=(c.k||[])[+u.ai.slice(1)];if(o)return o.a}if(u.ai==null){return ((c.k||[])[0]||{}).a||c.a[(c.tk||[])[0]??0]||''}return u.ai===-1&&u.ca?u.ca:(c.a[u.ai]||((c.k||[])[0]||{}).a||c.a[0]||'')};
 const cases=()=>D[S.cur]||[];
 const byId=id=>cases().find(c=>c.id===+id);
 
@@ -860,16 +860,27 @@ function openDet(id){const c=byId(id);if(!c)return;det=c;const u=ud(c.id),uo=ud(
     const SRC=['Carnot','Trainer','Simulador'],G=[];it.forEach(x=>{let g=G[G.length-1];if(!g||g.n!==x.n)G.push(g={n:x.n,xs:[]});g.xs.push(x)});
     return `<p class="note" style="margin:4px 0 6px">${it.length} soluciones ${S.cur==='PBL'?'':S.cur==='CS'?'que llegan a cubo sin paridad':'que dejan negro arriba'}, de menos a más cortes.</p>`+G.map((g,gi)=>{const has=g.xs.some(x=>x.v===def);
       return `<details class="algGrp"${gi===0||has?' open':''}><summary><b>${g.n} ${g.n===1?'corte':'cortes'}</b><span>${g.xs.length}</span></summary>${g.xs.map(x=>`<label class="alg"><input type="radio" name="alg" value="${x.v}"${x.v===def?' checked':''}><span>${esc(x.a)}<span class="lbl" style="display:block"><i class="srcT s${x.src}">${SRC[x.src]}</i>${x.h?' '+esc(x.h):''}</span></span></label>`).join('')}</details>`}).join('')})()}
-  ${c.p2&&c.p2.length?`<details class="algGrp p2"${c.mc>5?' open':''}><summary><b>PBL2 · dos algoritmos de 5 cortes o menos</b><span>${c.p2.length}</span></summary><p class="note" style="margin:2px 0 8px">Primero el algoritmo ①; el cubo queda en el caso indicado y lo terminas con ②. ★ = usa algoritmos tuyos.</p>${c.p2.map((x,i)=>`<div class="p2Row${i===0?' rec':''}"><div class="p2n">${i===0?'<b class="recB">Ruta recomendada</b> · ':''}${x[4]} cortes${x[5]?' <i>'+'★'.repeat(x[5])+'</i>':''}</div><div><span class="lbl">① ${esc(x[1])}</span><b>${esc(x[0])}</b></div><div><span class="lbl">② queda ${esc(x[2])}</span><b>${esc(x[3])}</b></div></div>`).join('')}</details>`:''}
+  ${S.cur==='PBL'&&c.mc>5?`<div id="p2Box"><p class="note">Cargando rutas PBL2…</p></div>`:''}
   <label class="alg"><input type="radio" name="alg" value="-1"${uo.ai===-1?' checked':''}><span style="flex:1">Propio<input type="text" id="dCa" value="${esc(uo.ca)}" placeholder="Escribe tu algoritmo" style="margin-top:6px"></span></label>
   <h2 style="margin-top:16px">Agarre</h2><p class="note">Posición de tus manos al empezar el algoritmo; la verás en el Drill.</p>
   <div class="seg" role="group" aria-label="Agarre">${[['','Sin marcar'],['u','(u)'],['d','(d)']].map(([v,l])=>`<button data-dgr="${v}" class="${(uo.gr||'')===v?'on':''}">${l}</button>`).join('')}</div>
   <h2 style="margin-top:16px">Notas</h2><textarea id="dNo" placeholder="Reconocimiento, fingertricks…">${esc(u.no)}</textarea>
   <div class="row" style="margin-top:14px"><button class="btn pri" id="dClose">Listo</button></div>`;
-  $('sheet').classList.add('on');$('sheetIn').scrollTop=0;$('dClose').focus({preventScroll:true})}
+  $('sheet').classList.add('on');$('sheetIn').scrollTop=0;$('dClose').focus({preventScroll:true});if($('p2Box'))fillP2(c)}
+let P2DB=null;function loadP2(){return P2DB||(P2DB=fetch('data/pbl2.json').then(r=>r.json()).catch(e=>{P2DB=null;throw e}))}
+function redOf(c){for(const f of S.folders||[]){const m=/Reduce con (.+?) \(/.exec(f.name||'');if(m&&f.set==='PBL'&&(f.ids||[]).includes(c.id))return m[1]}return null}
+function redOrder(){const o=[];(S.folders||[]).forEach(f=>{const m=/^(\d+)\. Reduce con (.+?) \(/.exec(f.name||'');if(m&&f.set==='PBL')o[+m[1]]=m[2]});return o.filter(Boolean)}
+function fillP2(c){const box=$('p2Box');loadP2().then(db=>{if(!det||det.id!==c.id||!$('p2Box'))return;const rs=db[c.n]||[];const uo=peek(own(c).id),sel=typeof uo.ai==='string'&&uo.ai[0]==='p'?uo.ai:null;
+  if(!rs.length){box.innerHTML='<p class="note">Este caso no tiene ruta PBL2 con algoritmos de 5 cortes o menos.</p>';return}
+  const X0=redOf(c),ord=redOrder(),G=new Map();rs.forEach(r=>{if(!G.has(r[1]))G.set(r[1],[]);G.get(r[1]).push(r)});
+  const keys=[...G.keys()].sort((a,b)=>{const ra=a===X0?-1:ord.indexOf(a),rb=b===X0?-1:ord.indexOf(b),ia=ra<0&&a!==X0?99:ra,ib=rb<0&&b!==X0?99:rb;return ia-ib||G.get(a)[0][4]-G.get(b)[0][4]||a.localeCompare(b)});
+  const rec=(X0&&G.get(X0)||rs)[0];
+  box.innerHTML=`<h2 style="margin-top:16px">PBL2 · todas las rutas</h2><p class="note" style="margin:2px 0 8px">${rs.length} rutas de dos algoritmos de 5 cortes o menos, agrupadas por el primero (el reductor). Haces ① (desde la posición que marca la etiqueta entre corchetes), el cubo queda en el caso indicado y lo terminas con ②. Puedes elegir una como tu algoritmo para el drill. ★ = usa algoritmos tuyos.</p>`+
+  keys.map(X=>{const xs=G.get(X),has=xs.some(r=>'p'+r[1]+'>'+r[2]===sel);return `<details class="algGrp p2"${X===keys[0]||has?' open':''}><summary><b>Reduce con ${esc(X)}</b><span>${xs.length} · desde ${xs[0][4]} cortes</span></summary>${xs.map(r=>{const v='p'+r[1]+'>'+r[2],isRec=r===rec;return `<label class="alg p2Row${isRec?' rec':''}"><input type="radio" name="alg" value="${esc(v)}" data-pa="${esc('① '+r[0]+'  ② '+r[3])}"${v===sel?' checked':''}><span><span class="p2n">${isRec?'<b class="recB">Ruta recomendada</b><br>':''}${r[4]} cortes${r[5]?' <i>'+'★'.repeat(r[5])+'</i>':''}</span><span class="lbl">① ${esc(r[1])}</span><b>${esc(r[0])}</b><span class="lbl">② queda ${esc(r[2])}</span><b>${esc(r[3])}</b></span></label>`}).join('')}</details>`}).join('')
+}).catch(()=>{box.innerHTML='<p class="note">No pude cargar las rutas PBL2. Revisa tu conexión y vuelve a abrir el caso.</p>'})}
 function closeDet(){if(!det)return;const u=ud(det.id),uo=ud(own(det).id);uo.ca=$('dCa').value.trim();u.no=$('dNo').value;if(uo.ai===-1&&!uo.ca)uo.ai=0;save();const id=det.id;det=null;$('sheet').classList.remove('on');refreshTile(id);renderStats()}
 $('sheet').addEventListener('click',e=>{const gb=e.target.closest('[data-dgr]');if(gb&&det){ud(own(det).id).gr=gb.dataset.dgr;save();$('sheetIn').querySelectorAll('[data-dgr]').forEach(x=>x.classList.toggle('on',x===gb));showCase();return}if(fed){folderClick(e);return}if(e.target.id==='sheet'||e.target.id==='dClose')return closeDet();const pb=e.target.closest('[data-dpair]');if(pb){const id=pb.dataset.dpair;closeDet();openDet(id);return}const b=e.target.closest('[data-dst]');if(b){ud(det.id).st=b.dataset.dst;save();$('sheetIn').querySelectorAll('[data-dst]').forEach(x=>x.classList.toggle('on',x===b))}});
-$('sheet').addEventListener('change',e=>{if(fed){if(e.target.id==='fNoNeg'){fed.d.noNeg=e.target.checked;fPrev()}return}if(!det)return;const u=ud(det.id);if(e.target.id==='dSel'){u.sel=e.target.checked;save();renderSelector();pick();showCase()}else if(e.target.name==='alg'){const v=e.target.value;ud(own(det).id).ai=v[0]==='k'?v:+v;save();if(cur&&cur.id===det.id)renderPeek()}});
+$('sheet').addEventListener('change',e=>{if(fed){if(e.target.id==='fNoNeg'){fed.d.noNeg=e.target.checked;fPrev()}return}if(!det)return;const u=ud(det.id);if(e.target.id==='dSel'){u.sel=e.target.checked;save();renderSelector();pick();showCase()}else if(e.target.name==='alg'){const v=e.target.value,uo=ud(own(det).id);if(v[0]==='p'){uo.ai=v;uo.pa=e.target.dataset.pa}else uo.ai=v[0]==='k'?v:+v;save();if(cur&&cur.id===det.id)renderPeek()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(fed)closeFolder();else if(det)closeDet()}});
 
 /* ---- carpetas ---- */
@@ -1222,7 +1233,7 @@ applyMode();
 /* ---- sync with GitHub ---- */
 const GHK='sq1trainer.gh',PLANK='sq1trainer.plan';
 const saveGh=()=>{try{localStorage.setItem(GHK,JSON.stringify(gh))}catch(e){}};
-function strip(u){return {sel:!!u.sel,st:u.st||'pendiente',ai:u.ai??null,ca:u.ca||'',gr:u.gr||'',no:u.no||'',...(u.lv!=null?{lv:u.lv,due:u.due}:{}),...(u.dg?{dg:u.dg}:{}),...(u.dl?{dl:1}:{}),r:(u.r||[]).slice(-60)}}
+function strip(u){return {sel:!!u.sel,st:u.st||'pendiente',ai:u.ai??null,ca:u.ca||'',...(u.pa?{pa:u.pa}:{}),gr:u.gr||'',no:u.no||'',...(u.lv!=null?{lv:u.lv,due:u.due}:{}),...(u.dg?{dg:u.dg}:{}),...(u.dl?{dl:1}:{}),r:(u.r||[]).slice(-60)}}
 function metaOf(){return JSON.stringify({cur:S.cur,smart:!!S.smart,skipDom:!!S.skipDom,x2:S.x2||'off',showNeg:S.showNeg!==false,pairSel:!!S.pairSel,folders:S.folders,af:S.af,learn:S.learn||null,alwaysAlg:!!S.alwaysAlg,dmode:S.dmode||'timer',tdone:S.tdone||null,srcF:S.srcF||'all',fdel:S.fdel||[],mig62:!!S.mig62,q:S.q||null,pace:S.pace||null,share:S.share||null})}
 function ckey(k,id){return k+'_'+id}
 function stampLocal(){const now=Date.now();for(const f of S.folders||[]){const {t,...rest}=f,b=JSON.stringify(rest),key='F:'+f.id;if(localCache[key]!==b){if(localCache[key]!==undefined||!f.t)f.t=now;localCache[key]=b}}for(const k of SETS)for(const [id,u] of Object.entries(S.u[k]||{})){const b=JSON.stringify(strip(u)),key=ckey(k,id);if(localCache[key]!==b){if(localCache[key]!==undefined||!u.t)u.t=now;localCache[key]=b}}
@@ -1251,7 +1262,7 @@ function mergeRemote(R){let changed=false;const m=R.meta;const lf=JSON.stringify
   {const keep=JSON.parse(lf);if(JSON.stringify(S.folders)!==lf){const remoteF=S.folders;S.folders=keep;mergeFolders({folders:remoteF,fdel:m&&m.fdel})}if(mergeFolders(m))changed=true}
   for(const k of SETS)for(const [id,r] of Object.entries((R.u||{})[k]||{})){const loc=S.u[k][id];
     const seen=new Set(),recs=[...(loc&&loc.r||[]),...(r.r||[])].filter(x=>{const q=x.d+'_'+x.ms;if(seen.has(q))return false;seen.add(q);return true}).sort((a,b)=>a.d-b.d).slice(-60);
-    if(!loc||(r.t||0)>(loc.t||0)){S.u[k][id]={sel:!!r.sel,st:r.st||'pendiente',ai:r.ai??null,ca:r.ca||'',gr:r.gr||'',no:r.no||'',...(r.lv!=null?{lv:r.lv,due:r.due}:{}),r:recs,t:r.t,nm:r.name||''};changed=true}
+    if(!loc||(r.t||0)>(loc.t||0)){S.u[k][id]={sel:!!r.sel,st:r.st||'pendiente',ai:r.ai??null,ca:r.ca||'',...(r.pa?{pa:r.pa}:{}),gr:r.gr||'',no:r.no||'',...(r.lv!=null?{lv:r.lv,due:r.due}:{}),r:recs,t:r.t,nm:r.name||''};changed=true}
     else if(recs.length!==(loc.r||[]).length){loc.r=recs;changed=true}}
   return changed}
 let syncing=false;
@@ -1356,7 +1367,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v66 · 13 dic';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v67 · 13 dic';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
