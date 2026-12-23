@@ -134,8 +134,7 @@ body:has(#stats.on) header .logo,body:has(#stats.on) header .sub,body:has(#stats
 
 .railBtn{display:none}
 body .railBtn{display:flex;align-items:center;justify-content:center;width:44px;height:40px;margin-bottom:6px;border:0!important;background:none!important;box-shadow:none!important;color:var(--ink);padding:0!important;min-height:0}
-body nav{transition:left .28s ease}
-.rbArr{transition:transform .28s ease;transform-origin:14px 12px}
+.rbArr{transform-origin:14px 12px}
 body.railShut nav{left:-67px;overflow:visible}
 
 body.railShut .railBtn{position:fixed;left:8px;top:8px;background:var(--bg)!important;border:1px solid var(--line)!important;border-radius:10px;width:38px;height:38px;z-index:7}
@@ -151,7 +150,7 @@ body nav button{width:54px;min-height:54px;padding:6px 0!important;border-radius
 body nav .nIc{display:block}
 body nav button[aria-selected=true]{box-shadow:0 0 14px -4px var(--halo)}
 body:has(#drill.on) .gearNav{display:flex;margin-top:auto;border:1px solid var(--line)!important}
-body{padding-left:66px;transition:padding-left .28s ease}body.railShut{padding-left:0}
+body{padding-left:66px}body.railShut{padding-left:0}
 body:has(#drill.on) main{max-width:none;padding:10px 10px 0}
 #drill.on{height:calc(100dvh - 20px)}
 /* ---- scramble strip: no box, engraved rule ---- */
@@ -284,7 +283,7 @@ td img{height:40px;vertical-align:middle;margin-right:8px}
 h2{font-size:24px;font-weight:500;font-style:italic;margin:0 0 8px}
 p.note{font-size:13px;color:var(--mute);margin:6px 0}
 a{color:inherit}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition-property:opacity,color,background-color,border-color,box-shadow,text-shadow,filter!important}}
 @media(max-width:600px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -396,6 +395,47 @@ html body nav::after{top:-6px;font-size:12px;padding:0 7px}
 #algPeek{text-decoration:none!important;color:var(--ink)!important;font:500 15px/1.35 Inter,system-ui,sans-serif!important;font-style:normal!important;cursor:default}
 #algPeek.mini{flex:0 0 auto!important;display:inline-flex;align-items:center;gap:6px;min-height:0;margin-top:8px;padding:5px 11px!important;border:1px solid var(--hair)!important;border-radius:999px!important;color:var(--mute)!important;font:500 12px/1 Inter,system-ui,sans-serif!important;letter-spacing:.04em;cursor:pointer}
 #algPeek.mini::before{content:'';width:13px;height:13px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center/contain no-repeat}
+</style>
+<style id="motion">/* ===== Movimiento (v69): tokens, presión, timer, hojas ===== */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--d-press:120ms;--d-fast:160ms;--d-sheet:300ms}
+/* 1 · timer: la señal de "listo" es instantánea; solo el regreso al reposo se desvanece */
+#time{transition:color 240ms var(--ease-out),text-shadow 240ms var(--ease-out),transform var(--d-fast) var(--ease-out)}
+#pad.hold #time,#pad.ready #time{transition:transform var(--d-fast) var(--ease-out)}
+#pad:has(#last[style*="block"]) #time{transition:color 240ms var(--ease-out),text-shadow 240ms var(--ease-out),transform var(--d-fast) var(--ease-out)}
+/* 3 · tira de resultado y tiempo se mueven juntos */
+#pad #last{animation:lastIn var(--d-fast) var(--ease-out)}
+/* 2 · todo lo que se presiona responde */
+.btn,.chip,.ib,.prP,nav button,#algPeek.mini,.lkBtn,[data-fb],[data-mins]{transition:transform var(--d-press) var(--ease-out),background-color 200ms var(--ease-out),box-shadow 200ms var(--ease-out),color 200ms var(--ease-out);touch-action:manipulation}
+.btn:active,.chip:active,.ib:active,.prP:not(:disabled):active,nav button:active,#algPeek.mini:active,[data-fb]:active,[data-mins]:active{transform:scale(.97)}
+html body nav button[data-tab]{transition:transform var(--d-press) var(--ease-out),background-color 200ms var(--ease-out),color 200ms var(--ease-out),box-shadow 200ms var(--ease-out)!important}
+/* 4 · hojas inferiores: suben desde abajo, salen más rápido */
+@keyframes shFadeIn{from{opacity:0}}@keyframes shFadeOut{to{opacity:0}}
+@keyframes shUp{from{transform:translateY(100%)}}@keyframes shDown{to{transform:translateY(100%)}}
+#sheet.on,#prSheet.on,#lkSheet.on{animation:shFadeIn 200ms var(--ease-out)}
+#sheet.on>*,#prSheet.on>*,#lkSheet.on>*{animation:shUp var(--d-sheet) var(--ease-drawer)}
+#sheet.out,#prSheet.out,#lkSheet.out{animation:shFadeOut 200ms var(--ease-out) forwards;pointer-events:none}
+#sheet.out>*,#prSheet.out>*,#lkSheet.out>*{animation:shDown 200ms var(--ease-drawer) forwards}
+/* 7 · progreso de la sesión con transform */
+.sessTrack i{width:100%!important;transform-origin:left center;transform:scaleX(0);transition:transform 300ms var(--ease-out)!important}
+/* 8 · resto con la misma curva */
+details.grp summary::before{transition:transform 200ms var(--ease-out)}
+.tile{transition:box-shadow 200ms var(--ease-out),border-color 200ms var(--ease-out)}
+.lnAlg{transition:filter 200ms var(--ease-out)}
+html body #toast{transform:translate(-50%,8px);transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
+html body #toast.on{transform:translate(-50%,0)}
+/* récord personal: un brillo breve */
+@keyframes pbGlow{0%{color:var(--ink);text-shadow:none}25%{color:var(--acc);text-shadow:0 0 30px var(--halo),0 0 6px var(--acc)}100%{color:var(--ink);text-shadow:none}}
+#time.pb{animation:pbGlow 1200ms var(--ease-out)}
+/* 5 · reducir movimiento: solo fundidos */
+@media(prefers-reduced-motion:reduce){
+ #pad #last{animation:shFadeIn 160ms ease}
+ #sheet.on>*,#prSheet.on>*,#lkSheet.on>*{animation:shFadeIn 200ms ease}
+ #sheet.out>*,#prSheet.out>*,#lkSheet.out>*{animation:shFadeOut 160ms ease forwards}
+ .btn:active,.chip:active,.ib:active,.prP:active,nav button:active,#algPeek.mini:active,[data-fb]:active,[data-mins]:active{transform:none}
+ html body #toast,html body #toast.on{transform:translate(-50%,0)}
+ #time.pb{animation:none}
+ #pad.hold #time,#pad.ready #time{transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -700,7 +740,7 @@ function renderSessBar(){const it=sessItem(),bar=$('sessBar');if(!bar)return;bar
   if(s.kind==='quick'){$('sessTxt').innerHTML=`<b>${esc(s.label)} · ${s.i+1} de ${s.items.length}</b> · ${it.k}`}
   else{const ph=PH[it.t],same=s.items.filter(x=>x.t===it.t),pos=s.items.slice(0,s.i+1).filter(x=>x.t===it.t).length;
     $('sessTxt').innerHTML=`<b>Paso ${ph[0]} de 4 · ${ph[1]}</b> · ${pos} de ${same.length} · ${it.k}`}
-  $('sessFill').style.width=(100*s.i/s.items.length)+'%'}
+  $('sessFill').style.transform='scaleX('+(s.i/s.items.length)+')'}
 function renderSess(){if(!$('sessCard'))return;const mins=S.sessMins||30;document.querySelectorAll('[data-mins]').forEach(b=>b.classList.toggle('on',+b.dataset.mins===mins));
   const ms=S.sess&&S.sess.kind==='quick'?S.sessMain:S.sess,live=ms&&ms.date===localDate()&&ms.i<ms.items.length,done=ms&&ms.date===localDate()&&ms.i>=ms.items.length&&ms.items.length;
   let items,cur=-1;if(live){items=ms.items;cur=ms.i}else{const {plan}=planSession(mins);items=buildItems(plan)}
@@ -778,7 +818,9 @@ function startQuick(k,p,n){let ids=presetIds(k,p);if(!ids.length){toast('No hay 
   const main=S.sess&&S.sess.kind!=='quick'&&S.sess.date===localDate()&&S.sess.i<S.sess.items.length?S.sess:null;if(main)S.sessMain=main;
   const P=PRESETS.find(x=>x.id===p);S.sess={kind:'quick',label:P.t,date:localDate(),items:ids.map(id=>({k,id,t:'free'})),i:0,start:Date.now()};S.sessHold=null;save();prClose();goTab('drill');window.scrollTo(0,0);if(k!==S.cur)switchSet(k);else{pick();showCase()}}
 function quickDone(){if(S.sessMain&&S.sessMain.date===localDate()){S.sess=S.sessMain;delete S.sessMain;save();toast('Práctica terminada ✓ Tu sesión de hoy sigue donde la dejaste');return true}delete S.sessMain;return false}
-function prClose(){$('prSheet').classList.remove('on')}
+function sheetOn(el){clearTimeout(el._t);el.classList.remove('out');el.classList.add('on')}
+function sheetOff(el){if(!el.classList.contains('on')||el.classList.contains('out'))return;el.classList.add('out');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on','out'),200)}
+function prClose(){sheetOff($('prSheet'))}
 function lastPracticed(k,ids){let m=0;for(const id of ids){for(const r of (uOf(k,id).r||[]))if(r.d>m)m=r.d}return m}
 function agoTxt(ms){if(!ms)return 'sin practicar';const d=today()-dayOf(ms);return d<=0?'hoy':d===1?'ayer':`hace ${d} días`}
 function openPractice(k){k=k||S.cur;S.prK=k;S.prN=S.prN||20;const fs=S.folders.filter(f=>f.set===k),top=fs.filter(f=>!fPar(f));
@@ -793,7 +835,7 @@ function openPractice(k){k=k||S.cur;S.prK=k;S.prN=S.prN||20;const fs=S.folders.f
     <div class="prSec"><span class="lbl">Mis carpetas</span></div><div class="prList">${tree||'<p class="note">Aún no tienes carpetas en este set.</p>'}</div>
     <div class="prSec"><span class="lbl">A mano</span></div>
     <div class="prList"><button class="prF" data-prsel><span><b>Mi selección</b><small>${sel} casos elegidos en el Selector</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button class="prF" data-prgo><span><b>Elegir casos en el Selector</b><small>Toca los casos que quieras y vuelve al Drill</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
-  $('prSheet').classList.add('on')}
+  sheetOn($('prSheet'))}
 function holdSession(){if(S.sess&&S.sess.kind==='quick'){quickDone()}S.sessHold=localDate();save()}
 $('prSheet').addEventListener('click',async e=>{if(e.target.id==='prSheet'||e.target.closest('[data-prx]')){prClose();return}const b=e.target.closest('button');if(!b)return;const k=S.prK||S.cur;
   if(b.dataset.prk){openPractice(b.dataset.prk);return}
@@ -868,7 +910,7 @@ function openDet(id){const c=byId(id);if(!c)return;det=c;const u=ud(c.id),uo=ud(
   <div class="seg" role="group" aria-label="Agarre">${[['','Sin marcar'],['u','(u)'],['d','(d)']].map(([v,l])=>`<button data-dgr="${v}" class="${(uo.gr||'')===v?'on':''}">${l}</button>`).join('')}</div>
   <h2 style="margin-top:16px">Notas</h2><textarea id="dNo" placeholder="Reconocimiento, fingertricks…">${esc(u.no)}</textarea>
   <div class="row" style="margin-top:14px"><button class="btn pri" id="dClose">Listo</button></div>`;
-  $('sheet').classList.add('on');$('sheetIn').scrollTop=0;$('dClose').focus({preventScroll:true});if($('p2Box'))fillP2(c)}
+  sheetOn($('sheet'));$('sheetIn').scrollTop=0;$('dClose').focus({preventScroll:true});if($('p2Box'))fillP2(c)}
 let P2DB=null;function loadP2(){return P2DB||(P2DB=fetch('data/pbl2.json').then(r=>r.json()).catch(e=>{P2DB=null;throw e}))}
 function redOf(c){for(const f of S.folders||[]){const m=/Reduce con (.+?) \(/.exec(f.name||'');if(m&&f.set==='PBL'&&(f.ids||[]).includes(c.id))return m[1]}return null}
 function redOrder(){const o=[];(S.folders||[]).forEach(f=>{const m=/^(\d+)\. Reduce con (.+?) \(/.exec(f.name||'');if(m&&f.set==='PBL')o[+m[1]]=m[2]});return o.filter(Boolean)}
@@ -880,7 +922,7 @@ function fillP2(c){const box=$('p2Box');loadP2().then(db=>{if(!det||det.id!==c.i
   box.innerHTML=`<h2 style="margin-top:16px">PBL2 · todas las rutas</h2><p class="note" style="margin:2px 0 8px">${rs.length} rutas de dos algoritmos de 5 cortes o menos, agrupadas por el primero (el reductor). Haces ① (desde la posición que marca la etiqueta entre corchetes), el cubo queda en el caso indicado y lo terminas con ②. Puedes elegir una como tu algoritmo para el drill. ★ = usa algoritmos tuyos.</p>`+
   keys.map(X=>{const xs=G.get(X),has=xs.some(r=>'p'+r[1]+'>'+r[2]===sel);return `<details class="algGrp p2"${X===keys[0]||has?' open':''}><summary><b>Reduce con ${esc(X)}</b><span>${xs.length} · desde ${xs[0][4]} cortes</span></summary>${xs.map(r=>{const v='p'+r[1]+'>'+r[2],isRec=r===rec;return `<label class="alg p2Row${isRec?' rec':''}"><input type="radio" name="alg" value="${esc(v)}" data-pa="${esc('① '+r[0]+'  ② '+r[3])}"${v===sel?' checked':''}><span><span class="p2n">${isRec?'<b class="recB">Ruta recomendada</b><br>':''}${r[4]} cortes${r[5]?' <i>'+'★'.repeat(r[5])+'</i>':''}</span><span class="lbl">① ${esc(r[1])}</span><b>${esc(r[0])}</b><span class="lbl">② queda ${esc(r[2])}</span><b>${esc(r[3])}</b></span></label>`}).join('')}</details>`}).join('')
 }).catch(()=>{box.innerHTML='<p class="note">No pude cargar las rutas PBL2. Revisa tu conexión y vuelve a abrir el caso.</p>'})}
-function closeDet(){if(!det)return;const u=ud(det.id),uo=ud(own(det).id);uo.ca=$('dCa').value.trim();u.no=$('dNo').value;if(uo.ai===-1&&!uo.ca)uo.ai=0;save();const id=det.id;det=null;$('sheet').classList.remove('on');refreshTile(id);renderStats()}
+function closeDet(){if(!det)return;const u=ud(det.id),uo=ud(own(det).id);uo.ca=$('dCa').value.trim();u.no=$('dNo').value;if(uo.ai===-1&&!uo.ca)uo.ai=0;save();const id=det.id;det=null;sheetOff($('sheet'));refreshTile(id);renderStats()}
 $('sheet').addEventListener('click',e=>{const gb=e.target.closest('[data-dgr]');if(gb&&det){ud(own(det).id).gr=gb.dataset.dgr;save();$('sheetIn').querySelectorAll('[data-dgr]').forEach(x=>x.classList.toggle('on',x===gb));showCase();return}if(fed){folderClick(e);return}if(e.target.id==='sheet'||e.target.id==='dClose')return closeDet();const pb=e.target.closest('[data-dpair]');if(pb){const id=pb.dataset.dpair;closeDet();openDet(id);return}const b=e.target.closest('[data-dst]');if(b){ud(det.id).st=b.dataset.dst;save();$('sheetIn').querySelectorAll('[data-dst]').forEach(x=>x.classList.toggle('on',x===b))}});
 $('sheet').addEventListener('change',e=>{if(fed){if(e.target.id==='fNoNeg'){fed.d.noNeg=e.target.checked;fPrev()}return}if(!det)return;const u=ud(det.id);if(e.target.id==='dSel'){u.sel=e.target.checked;save();renderSelector();pick();showCase()}else if(e.target.name==='alg'){const v=e.target.value,uo=ud(own(det).id);if(v[0]==='p'){uo.ai=v;uo.pa=e.target.dataset.pa}else uo.ai=v[0]==='k'?v:+v;save();if(cur&&cur.id===det.id)renderPeek()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(fed)closeFolder();else if(det)closeDet()}});
@@ -916,8 +958,8 @@ function openFolderList(){const all=S.folders.filter(f=>f.set===S.cur),fs=all.fi
   ${wk.length?`<div class="fGrp">Plan semanal</div>${wk.map(fam).join('')}`:''}
   <div class="fGrp">Mis carpetas</div>${mine.map(fam).join('')||'<p class="note">Aún no tienes carpetas propias.</p>'}
   <div class="row" style="margin-top:16px"><button class="btn" type="button" data-flnew>+ Nueva carpeta</button><button class="btn" type="button" data-flclose>Cerrar</button></div>`;
-  $('sheet').classList.add('on');$('sheetIn').scrollTop=0}
-$('sheetIn').addEventListener('click',e=>{if(e.target.closest('#dScrNew')){e.stopPropagation();if(det)$('dScr').textContent=scramble(det);return}const x=e.target.closest('[data-flx]');if(x){e.stopPropagation();const id=x.dataset.flx;fOpen.has(id)?fOpen.delete(id):fOpen.add(id);const fam=x.closest('.fFam');fam.classList.toggle('open');x.setAttribute('aria-expanded',fam.classList.contains('open'));return}const b=e.target.closest('[data-fl],[data-flnew],[data-flclose]');if(!b)return;e.stopPropagation();$('sheet').classList.remove('on');
+  sheetOn($('sheet'));$('sheetIn').scrollTop=0}
+$('sheetIn').addEventListener('click',e=>{if(e.target.closest('#dScrNew')){e.stopPropagation();if(det)$('dScr').textContent=scramble(det);return}const x=e.target.closest('[data-flx]');if(x){e.stopPropagation();const id=x.dataset.flx;fOpen.has(id)?fOpen.delete(id):fOpen.add(id);const fam=x.closest('.fFam');fam.classList.toggle('open');x.setAttribute('aria-expanded',fam.classList.contains('open'));return}const b=e.target.closest('[data-fl],[data-flnew],[data-flclose]');if(!b)return;e.stopPropagation();sheetOff($('sheet'));
   if(b.dataset.fl!==undefined){enterFolder(b.dataset.fl?fById(b.dataset.fl):null);return}
   if(b.dataset.flnew!==undefined)openFolder({id:'f'+Date.now().toString(36),name:'',set:S.cur,q:'',ids:[],ex:[],noNeg:false},true)});
 let folderEdit=false;
@@ -931,10 +973,10 @@ function openFolder(f,isNew){fed={o:f,isNew,d:{...f,ids:[...(f.ids||[])],ex:[...
   <label class="lbl" for="fParent" style="margin-top:12px;display:block">Dentro de</label><select id="fParent"><option value="">— Ninguna (carpeta principal) —</option>${S.folders.filter(x=>x.set===d.set&&!x.parent&&x.id!==d.id&&!S.folders.some(k=>k.parent===d.id)).map(x=>`<option value="${esc(x.id)}"${d.parent===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
   <div id="fPrev" style="margin-top:12px"></div>
   <div class="row" style="margin-top:14px"><button class="btn pri" data-fsave>Guardar</button>${isNew?'':'<button class="btn bad" data-fdel>Eliminar</button>'}<button class="btn" data-fcancel>Cancelar</button></div>`;
-  $('sheet').classList.add('on');$('sheetIn').scrollTop=0;fPrev();if(isNew)$('fName').focus({preventScroll:true})}
+  sheetOn($('sheet'));$('sheetIn').scrollTop=0;fPrev();if(isNew)$('fName').focus({preventScroll:true})}
 async function fPrev(){const d=fed&&fed.d;if(!d)return;if(!D[d.set])await load(d.set);if(!fed||fed.d!==d)return;const m=fMembers(d);
   $('fPrev').innerHTML=`${fed.isNew?`<p class="note" style="margin:0 0 6px">${m.length?'Se crea con los casos que tienes seleccionados en «Mi selección».':'No tienes casos seleccionados en «Mi selección»: se creará vacía.'} Después puedes agregar o quitar.</p>`:''}<div class="lbl">${m.length} casos${d.ids.length?` · ${d.ids.length} agregados a mano`:''}${d.ex.length?` · ${d.ex.length} quitados a mano`:''}</div><div class="row" style="gap:6px;margin-top:6px">${m.slice(0,24).map(c=>`<img alt="" title="${esc(c.n)}" src="${img(c)}" style="height:46px">`).join('')}${m.length>24?'<span class="lbl">…</span>':''}</div>`}
-function closeFolder(){fed=null;$('sheet').classList.remove('on')}
+function closeFolder(){fed=null;sheetOff($('sheet'))}
 function commitFolder(){const d=fed.d;d.name=$('fName').value.trim()||'Sin nombre';d.q='';const pv=$('fParent')?$('fParent').value:'';if(pv)d.parent=pv;else delete d.parent;
   if(fed.isNew)S.folders.push(d);else{const o=fed.o;if(o.set!==d.set&&S.af[o.set]===o.id)S.af[o.set]=null;Object.assign(o,d)}save();const f=fed.isNew?d:fed.o;closeFolder();renderFolders();renderPractice();if(activeF()===f){pick();showCase();renderStats()}return f}
 async function folderClick(e){if(e.target.id==='sheet'||e.target.closest('[data-fcancel]'))return closeFolder();const b=e.target.closest('button');if(!b)return;
@@ -970,9 +1012,11 @@ let inSrc='tap';
 function stop(){cancelAnimationFrame(raf);const ms=Math.round(performance.now()-t0);recordSolve(ms,inSrc)}
 function recordSolve(ms,src){if(!cur)return;state='idle';pad.className='';tEl.textContent=(ms/1000).toFixed(2);$('hint').textContent=gan?'GAN conectado · pon las manos para iniciar':'Mantén presionado y suelta para iniciar';
   const sit=inSess()?sessItem():null;if(sit&&sit.t==='new')sessIntro(S.cur,cur.id);
+  const u0=ud(cur.id),prior=u0.r.filter(r=>r.ok&&!r.pk&&r.ms>0),isPB=!peeked&&prior.length>=3&&ms<Math.min(...prior.map(r=>r.ms));
   const u=ud(cur.id),rec={ms,ok:true,d:Date.now(),x2:curX2,pk:peeked,src};u.r.push(rec);if(u.r.length>60)u.r.shift();const prev={lv:u.lv,due:u.due};grade(u,'ok',rec.pk);if(DIAG&&!rec.pk){u.st='dominado';u.dg=today()}lastRec={c:cur,u,rec,prev,sit};showPromo();
   const seen=curX2?pair(cur):cur;
   $('last').style.display='block';$('lastImg').src=img(seen);$('lastName').textContent=curX2?`${cur.n} con x2 (se ve como ${seen.n})`:cur.n;$('lastAlg').textContent=curX2?`x2 + ${myAlg(cur)}  ·  o directo: ${myAlg(seen)}`:myAlg(cur);$('lastTime').textContent=(ms/1000).toFixed(2);document.querySelectorAll('[data-fb]').forEach(x=>x.classList.toggle('on',x.dataset.fb==='ok'));
+  if(isPB){tEl.classList.remove('pb');void tEl.offsetWidth;tEl.classList.add('pb');clearTimeout(tEl._pb);tEl._pb=setTimeout(()=>tEl.classList.remove('pb'),1400);toast('Tu mejor tiempo en este caso')}
   lastId=cur.id;save();if(sit&&sessAdvance()){renderStats();return}pick();showCase();renderStats()}
 pad.addEventListener('pointerdown',e=>{e.preventDefault();if(state!=='run')inSrc='tap';down()});
 pad.addEventListener('pointerup',e=>{e.preventDefault();up()});
@@ -1316,8 +1360,8 @@ async function lkOpen(code,pin){const b=lkUnb64(code);if(b[0]!==1||b.length<45)t
   try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(17,29)},await lkKey(pin,b.slice(1,17)),b.slice(29))}catch(e){throw new Error('pin')}
   const o=JSON.parse(new TextDecoder().decode(pt));if(Date.now()>o.e)throw new Error('exp');return o}
 let lkTimer=null,lkStream=null;
-function lkClose(){clearInterval(lkTimer);lkTimer=null;if(lkStream){lkStream.getTracks().forEach(t=>t.stop());lkStream=null}$('lkSheet').classList.remove('on')}
-function lkOpenSheet(html){$('lkIn').innerHTML=html;$('lkSheet').classList.add('on')}
+function lkClose(){clearInterval(lkTimer);lkTimer=null;if(lkStream){lkStream.getTracks().forEach(t=>t.stop());lkStream=null}sheetOff($('lkSheet'))}
+function lkOpenSheet(html){$('lkIn').innerHTML=html;sheetOn($('lkSheet'))}
 $('lkSheet').addEventListener('click',e=>{if(e.target.id==='lkSheet'||e.target.closest('[data-lk=close]'))lkClose()});
 function lkRender(){const on=!!(gh.token&&gh.repo);$('lkDot').classList.toggle('on',on);$('lkTitle').textContent=on?'Conectado':'Sin vincular';
   $('lkRepo').textContent=on?gh.repo:'';$('lkShow').hidden=!on;$('lkScan').hidden=on;$('lkPaste').hidden=on;$('lkHelp').hidden=on;$('ghNow').hidden=!on}
@@ -1369,7 +1413,7 @@ window.addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible'){const t=learnCfg().day;ensureToday();if(learnCfg().day!==t&&isToday()){pick();showCase()}}});
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installCard').hidden=false});
 $('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installCard').hidden=true};
-const APP_VERSION='v68 · 15 dic';$('appVer').textContent=APP_VERSION;
+const APP_VERSION='v69 · 23 dic';$('appVer').textContent=APP_VERSION;
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
